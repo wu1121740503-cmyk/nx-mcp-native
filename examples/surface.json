@@ -1,0 +1,66 @@
+[
+  {
+    "name": "nx_status",
+    "arguments": {}
+  },
+  {
+    "name": "nx_bodies",
+    "arguments": {}
+  },
+  {
+    "name": "nx_point",
+    "arguments": {
+      "name": "A",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  },
+  {
+    "name": "nx_point",
+    "arguments": {
+      "name": "B",
+      "x": 40,
+      "y": 0,
+      "z": 0
+    }
+  },
+  {
+    "name": "nx_point",
+    "arguments": {
+      "name": "C",
+      "x": 40,
+      "y": 30,
+      "z": 6
+    }
+  },
+  {
+    "name": "nx_point",
+    "arguments": {
+      "name": "D",
+      "x": 0,
+      "y": 30,
+      "z": 0
+    }
+  },
+  {
+    "name": "nx_four_point_surface",
+    "arguments": {
+      "points": "A,B,C,D",
+      "name": "TEST_PATCH"
+    }
+  },
+  {
+    "name": "nx_body_check",
+    "arguments": {
+      "body": "TEST_PATCH",
+      "check_intersections": true
+    }
+  },
+  {
+    "name": "nx_geometry_properties",
+    "arguments": {
+      "object": "TEST_PATCH"
+    }
+  }
+]

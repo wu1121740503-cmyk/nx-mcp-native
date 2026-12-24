@@ -1,0 +1,145 @@
+[
+  {
+    "name": "nx_process_sketch_create",
+    "description": "在工作部件中新建参数化草图。原点x/y/z、草图X轴xx/xy/xz和可选平面法向nx/ny/nz均用工作部件模型坐标。若省略nx/ny/nz，继续使用原有平面构造。指定法向时，非零法向必须与非零X轴正交。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": { "type": "number", "default": 0 },
+        "y": { "type": "number", "default": 0 },
+        "z": { "type": "number", "default": 0 },
+        "xx": { "type": "number", "default": 1 },
+        "xy": { "type": "number", "default": 0 },
+        "xz": { "type": "number", "default": 0 },
+        "nx": { "type": "number", "description": "可选平面法向X分量" },
+        "ny": { "type": "number", "description": "可选平面法向Y分量" },
+        "nz": { "type": "number", "description": "可选平面法向Z分量" },
+        "name": { "type": "string", "default": "process_sketch" }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessSketchCreate"
+  },
+  {
+    "name": "nx_process_sketch_geometry",
+    "description": "向草图添加直线、圆、圆弧或闭合矩形。坐标为草图局部XY坐标，圆弧角度为弧度。返回创建的几何tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": ["sketch", "kind"],
+      "properties": {
+        "sketch": { "type": "string", "description": "草图tag或唯一对象名" },
+        "kind": { "type": "string", "enum": ["line", "circle", "arc", "rectangle"] },
+        "x1": { "type": "number" }, "y1": { "type": "number" },
+        "x2": { "type": "number" }, "y2": { "type": "number" },
+        "cx": { "type": "number", "default": 0 }, "cy": { "type": "number", "default": 0 },
+        "radius": { "type": "number", "exclusiveMinimum": 0 },
+        "start": { "type": "number", "default": 0 },
+        "end": { "type": "number", "default": 6.283185307179586 },
+        "x": { "type": "number", "default": 0 }, "y": { "type": "number", "default": 0 },
+        "width": { "type": "number" }, "height": { "type": "number" },
+        "infer": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessSketchGeometry"
+  },
+  {
+    "name": "nx_process_sketch_constraint",
+    "description": "为草图几何创建固定、水平、垂直、重合、平行、垂直于或相切几何约束。coincident/parallel/perpendicular/tangent需要第二对象b，a_point/b_point可取whole、start、end或center。",
+    "inputSchema": {
+      "type": "object",
+      "required": ["sketch", "type", "a"],
+      "properties": {
+        "sketch": { "type": "string" },
+        "type": { "type": "string", "enum": ["fixed", "horizontal", "vertical", "coincident", "parallel", "perpendicular", "tangent"] },
+        "a": { "type": "string" }, "b": { "type": "string" },
+        "a_point": { "type": "string", "enum": ["whole", "start", "end", "center"], "default": "whole" },
+        "b_point": { "type": "string", "enum": ["whole", "start", "end", "center"], "default": "start" }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessSketchConstraint"
+  },
+  {
+    "name": "nx_process_sketch_dimension",
+    "description": "向草图添加半径/直径尺寸，或两个几何之间的水平/垂直距离尺寸。尺寸标注位置at_x/at_y/at_z为模型坐标。",
+    "inputSchema": {
+      "type": "object",
+      "required": ["sketch", "type", "a"],
+      "properties": {
+        "sketch": { "type": "string" },
+        "type": { "type": "string", "enum": ["radius", "diameter", "horizontal", "vertical"] },
+        "a": { "type": "string", "description": "弧/圆tag或第一个线性尺寸对象tag" },
+        "b": { "type": "string", "description": "horizontal/vertical类型必填的第二几何tag" },
+        "a_point": { "type": "string", "enum": ["whole", "start", "end", "center"], "default": "whole" },
+        "b_point": { "type": "string", "enum": ["whole", "start", "end", "center"], "default": "whole" },
+        "value": { "type": "string", "description": "可选的驱动尺寸值或NX表达式，例如 12.5" },
+        "at_x": { "type": "number", "default": 0 }, "at_y": { "type": "number", "default": 0 },
+        "at_z": { "type": "number", "default": 0 }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessSketchDimension"
+  },
+  {
+    "name": "nx_process_sketch_inspect",
+    "description": "读取草图的求解状态/自由度、原点、几何tag和约束tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": ["sketch"],
+      "properties": { "sketch": { "type": "string" }, "limit": { "type": "integer", "minimum": 1, "maximum": 96, "default": 48 } },
+      "additionalProperties": false
+    },
+    "handler": "ProcessSketchInspect"
+  },
+  {
+    "name": "nx_process_sketch_solve",
+    "description": "重新计算草图约束状态和剩余自由度，并通过事务框架请求NX更新工作部件和依赖模型。",
+    "inputSchema": {
+      "type": "object",
+      "required": ["sketch"],
+      "properties": { "sketch": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "handler": "ProcessSketchSolve"
+  },
+  {
+    "name": "nx_process_feature_expressions",
+    "description": "列出指定特征或草图拥有的表达式，或将其中一条表达式的右侧设为新公式。",
+    "inputSchema": {
+      "type": "object",
+      "required": ["feature"],
+      "properties": {
+        "feature": { "type": "string", "description": "特征/草图tag或唯一名称" },
+        "action": { "type": "string", "enum": ["list", "set"], "default": "list" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 96, "default": 48 },
+        "expression": { "type": "string", "description": "set操作所用表达式tag" },
+        "value": { "type": "string", "description": "set操作的新右侧公式" }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessFeatureExpressions"
+  },
+  {
+    "name": "nx_process_extrude_direction",
+    "description": "沿任意三维方向、按start和end两端限值拉伸草图tag或封闭曲线tag列表。operation支持create/unite/subtract/intersect，布尔操作需要target实体tag。taper以度计。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sketch": { "type": "string" },
+        "curves": { "type": "string", "description": "逗号分隔的NX曲线tag，或与sketch二选一" },
+        "dirx": { "type": "number", "default": 0 }, "diry": { "type": "number", "default": 0 },
+        "dirz": { "type": "number", "default": 1 },
+        "start": { "type": "number", "default": 0 }, "end": { "type": "number", "default": 1 },
+        "taper": { "type": "number", "minimum": -89, "maximum": 89, "default": 0 },
+        "operation": { "type": "string", "enum": ["create", "unite", "subtract", "intersect"], "default": "create" },
+        "target": { "type": "string" },
+        "tol": { "type": "number", "exclusiveMinimum": 0, "default": 0.01 },
+        "angle_tol": { "type": "number", "exclusiveMinimum": 0, "default": 0.5 },
+        "allow_self_intersection": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessExtrudeDirection"
+  }
+]

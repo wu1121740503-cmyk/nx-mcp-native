@@ -1,0 +1,29 @@
+NX 2512.1700 | NxProcessTools.dll | run_journal.exe
+loaded NxMcpBridge.dll ufsta
+loaded NxAnalyze.dll ProcessTools
+loaded NxStep.dll ExtrudeSheet
+stored names CIRCULAR PATH1
+start StyledSweep {'section': 'circular', 'guide': 'path1', 'body_preference': 'solid', 'name': 'closed_solid'}
+result 0 {"object":39387,"body":39387,"solid":true,"faces":3} bodies 1
+start StyledSweep {'section': 39413, 'guide': 39414, 'body_preference': 'sheet', 'name': 'open_sheet'}
+result 0 {"object":38595,"body":38595,"solid":false,"faces":1} bodies 2
+start StyledSweep {'section': 39413, 'guide': 39414, 'body_preference': 'solid', 'name': 'bad_solid'}
+result -1 A solid sweep needs a closed section curve bodies 2
+start StyledSweep {'section': 39413, 'guide': 39413, 'name': 'bad_dup'}
+result -1 section and guide must be different curves bodies 2
+start StyledSweep {'section': 'profile2', 'guide': 39414, 'name': 'ambiguous'}
+result -1 Object name is ambiguous, use a tag: profile2 bodies 2
+start FourPointSurface {'points': 'A,B,C,D', 'name': 'TEST_PATCH'}
+result 0 {"object":39448,"body":39448,"solid":false,"faces":1} bodies 3
+input points retained 4
+start StudioSurface {'sections': '39442,39443', 'guides': '39444,39445', 'name': 'StudioSurface_test'}
+result 0 {"feature":39504,"bodies":[{"tag":39521,"solid":false}]} bodies 4
+start CurveMesh {'primary': '39494,39495', 'cross': '39522,39540', 'name': 'CurveMesh_test'}
+result 0 {"feature":39560,"bodies":[{"tag":39563,"solid":false}]} bodies 5
+start StudioSurface {'sections': '39564,39582', 'name': 'StudioNoGuide_test'}
+result 0 {"feature":39446,"bodies":[{"tag":39621,"solid":false}]} bodies 6
+saving
+reopened [('CLOSED_SOLID', True, 3), ('OPEN_SHEET', False, 1), ('TEST_PATCH', False, 1), ('', False, 1), ('', False, 1), ('', False, 1)]
+point count 5
+features [('DATUM_CSYS', ''), ('SKIN', ''), ('SKIN', ''), ('BREP', ''), ('Studio Surface', 'STUDIOSURFACE_TEST'), ('THRU_CURVE_MESH', 'CURVEMESH_TEST'), ('Studio Surface', 'STUDIONOGUIDE_TEST')]
+finished

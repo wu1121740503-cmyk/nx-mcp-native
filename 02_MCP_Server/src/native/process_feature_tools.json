@@ -1,0 +1,217 @@
+[
+  {
+    "name": "nx_process_revolve",
+    "description": "沿指定轴旋转草图或闭合曲线。start/end 为角度，默认 0 到 360 度。operation 可选 create、unite、subtract、intersect。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sketch": {
+          "type": "string"
+        },
+        "curves": {
+          "type": "string",
+          "description": "逗号分隔的曲线tag"
+        },
+        "px": {
+          "type": "number",
+          "default": 0
+        },
+        "py": {
+          "type": "number",
+          "default": 0
+        },
+        "pz": {
+          "type": "number",
+          "default": 0
+        },
+        "dirx": {
+          "type": "number",
+          "default": 0
+        },
+        "diry": {
+          "type": "number",
+          "default": 0
+        },
+        "dirz": {
+          "type": "number",
+          "default": 1
+        },
+        "start": {
+          "type": "number",
+          "default": 0
+        },
+        "end": {
+          "type": "number",
+          "default": 360
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "create",
+            "unite",
+            "subtract",
+            "intersect"
+          ],
+          "default": "create"
+        },
+        "target": {
+          "type": "string"
+        },
+        "tol": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessRevolve"
+  },
+  {
+    "name": "nx_process_mirror_feature",
+    "description": "按平面镜像一个或多个特征。平面由点 px/py/pz 和法向 nx/ny/nz 定义。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "features"
+      ],
+      "properties": {
+        "features": {
+          "type": "string",
+          "description": "逗号分隔的特征tag"
+        },
+        "px": {
+          "type": "number",
+          "default": 0
+        },
+        "py": {
+          "type": "number",
+          "default": 0
+        },
+        "pz": {
+          "type": "number",
+          "default": 0
+        },
+        "nx": {
+          "type": "number",
+          "default": 1
+        },
+        "ny": {
+          "type": "number",
+          "default": 0
+        },
+        "nz": {
+          "type": "number",
+          "default": 0
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessMirrorFeature"
+  },
+  {
+    "name": "nx_process_remove_parameters",
+    "description": "移除线、点、面所属特征或实体的参数，使几何成为可直接修改的结果。objects 接受逗号分隔的对象tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "objects"
+      ],
+      "properties": {
+        "objects": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessRemoveParameters"
+  },
+  {
+    "name": "nx_process_scale_body",
+    "description": "按均匀、轴对称或三轴方式缩放实体或片体，body可填体或单体特征tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "body"
+      ],
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "uniform",
+            "axisymmetric",
+            "general"
+          ],
+          "default": "uniform"
+        },
+        "factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
+        "axis_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "other_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "x_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "y_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "z_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "axis_x": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_y": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_z": {
+          "type": "number",
+          "default": 1
+        },
+        "point_x": {
+          "type": "number",
+          "default": 0
+        },
+        "point_y": {
+          "type": "number",
+          "default": 0
+        },
+        "point_z": {
+          "type": "number",
+          "default": 0
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "handler": "ProcessScaleBody"
+  }
+]

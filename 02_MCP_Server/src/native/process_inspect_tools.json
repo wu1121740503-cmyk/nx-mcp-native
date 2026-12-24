@@ -1,0 +1,103 @@
+[
+  {
+    "name": "nx_geometry_properties",
+    "description": "返回实体或片体的面积、体积、质心、精确包围盒、面数、边数和误差估计。object 可填体名、单体特征名或 tag。单位统一为 mm、mm2、mm3。",
+    "handler": "GeometryProperties",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "object": {"type": "string", "description": "实体、片体或单体特征的名称或 tag"},
+        "accuracy": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.999, "description": "质量属性计算精度"}
+      },
+      "required": ["object"]
+    }
+  },
+  {
+    "name": "nx_minimum_distance",
+    "description": "计算两个体、面、边、曲线或点对象之间的最小距离及两侧最近点。optimization=2 使用 NX 精确算法。",
+    "handler": "MinimumDistance",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "first": {"type": "string", "description": "第一个对象名称或 tag"},
+        "second": {"type": "string", "description": "第二个对象名称或 tag"},
+        "optimization": {"type": "integer", "minimum": 0, "maximum": 2, "default": 2, "description": "NX 最小距离算法等级"}
+      },
+      "required": ["first", "second"]
+    }
+  },
+  {
+    "name": "nx_face_evaluate",
+    "description": "按面参数 UV 计算点、单位法向、主曲率半径和主曲率。默认 u/v 是归一化 0..1 参数。normalized=false 时使用 uv_bounds 内的原始参数。平面主曲率为0，对应无限曲率半径以null返回。",
+    "handler": "FaceEvaluate",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "face": {"type": "string", "description": "面 tag 或名称"},
+        "u": {"type": "number", "default": 0.5, "description": "归一化模式为0..1，原始模式按面U参数范围校验"},
+        "v": {"type": "number", "default": 0.5, "description": "归一化模式为0..1，原始模式按面V参数范围校验"},
+        "normalized": {"type": "boolean", "default": true, "description": "false 时 u/v 直接按底层面参数传入"},
+        "require_inside": {"type": "boolean", "default": true, "description": "要求采样点在修剪面内"}
+      },
+      "required": ["face"],
+      "allOf": [
+        {
+          "if": {"properties": {"normalized": {"const": false}}, "required": ["normalized"]},
+          "else": {"properties": {"u": {"minimum": 0, "maximum": 1}, "v": {"minimum": 0, "maximum": 1}}}
+        }
+      ]
+    }
+  },
+  {
+    "name": "nx_draft_analysis",
+    "description": "沿指定脱模方向对实体或片体面做 UV 网格采样，汇总正拔模、负拔模和临界角，并可分页返回面级结果。",
+    "handler": "DraftAnalysis",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {"type": "string", "description": "实体或片体名称或 tag"},
+        "dx": {"type": "number", "default": 0},
+        "dy": {"type": "number", "default": 0},
+        "dz": {"type": "number", "default": 1},
+        "threshold": {"type": "number", "minimum": 0, "maximum": 90, "default": 3, "description": "临界拔模角，单位度"},
+        "samples_u": {"type": "integer", "minimum": 1, "maximum": 30, "default": 5},
+        "samples_v": {"type": "integer", "minimum": 1, "maximum": 30, "default": 5},
+        "reverse_normals": {"type": "boolean", "default": false},
+        "face_offset": {"type": "integer", "minimum": 0, "default": 0},
+        "face_limit": {"type": "integer", "minimum": 1, "maximum": 60, "default": 40}
+      },
+      "required": ["body"]
+    }
+  },
+  {
+    "name": "nx_sheet_boundaries",
+    "description": "列出片体的自由边界环、边数量、环周长、边长和端点坐标，可分页限制返回数量。boundary_limit与edge_limit的乘积须不超过64。",
+    "handler": "SheetBoundaries",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {"type": "string", "description": "片体名称或 tag"},
+        "boundary_offset": {"type": "integer", "minimum": 0, "default": 0},
+        "boundary_limit": {"type": "integer", "minimum": 1, "maximum": 32, "default": 4},
+        "edge_offset": {"type": "integer", "minimum": 0, "default": 0},
+        "edge_limit": {"type": "integer", "minimum": 1, "maximum": 64, "default": 16}
+      },
+      "required": ["body"]
+    }
+  },
+  {
+    "name": "nx_body_check",
+    "description": "检查体的数据结构、几何一致性和面面相交。可选 other 对第二个体做 NX 干涉检查。只读检查，不修改模型。",
+    "handler": "BodyCheck",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {"type": "string", "description": "待检查实体或片体名称或 tag"},
+        "other": {"type": "string", "description": "可选的第二实体或片体，用于干涉检查"},
+        "check_intersections": {"type": "boolean", "default": true},
+        "max_faults": {"type": "integer", "minimum": 1, "maximum": 100, "default": 40}
+      },
+      "required": ["body"]
+    }
+  }
+]

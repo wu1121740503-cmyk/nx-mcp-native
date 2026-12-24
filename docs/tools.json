@@ -1,0 +1,3970 @@
+[
+  {
+    "name": "nx_status",
+    "description": "检查 NX 的连接、桥类型和工作部件，同时显示 Python 服务的安装路径缓存。Check connection, bridge, work part and cached locations.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "nx_locations",
+    "description": "查看固化的位置缓存（首次探测后固定）：NX exe/安装目录/startup 桥 DLL/模板/桥队列/工作区路径。日常直接用，不重新探测。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "nx_rediscover",
+    "description": "【仅用户明确要求重新找位置时调用】丢弃位置缓存，按 环境变量→注册表→目录扫描 四层重新探测 NX 安装路径并写回 nx_locations.json。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "nx_block",
+    "description": "在 NX 里建一个长方体（mm）：origin=(x,y,z) 为最小角点，l/w/h 为长宽高。每建一块视图会自动适应，界面可见。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "l": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "l",
+        "w",
+        "h"
+      ]
+    }
+  },
+  {
+    "name": "nx_cyl",
+    "description": "建圆柱（mm）：起点 x/y/z、方向 dx/dy/dz、直径 dia、长度 len。车架管、轮轴、车把握把都用它。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "dia": {
+          "type": "number"
+        },
+        "len": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "dia",
+        "len"
+      ]
+    }
+  },
+  {
+    "name": "nx_ring",
+    "description": "建空心圆环（外盘减内盘）：起点、方向、外径 dia、内径 inner、厚度 w。轮胎、牙盘用它。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "dia": {
+          "type": "number"
+        },
+        "inner": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "dia",
+        "inner",
+        "w"
+      ]
+    }
+  },
+  {
+    "name": "nx_del",
+    "description": "按特征名删除（在原模型上改的时候用）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "nx_open",
+    "description": "打开已有部件（不重启 NX）。path 绝对路径。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    }
+  },
+  {
+    "name": "nx_new_part",
+    "description": "新建部件（拷 mm 模板）并打开，不重启 NX。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    }
+  },
+  {
+    "name": "nx_features",
+    "description": "列出当前部件的建模特征（确认上一步生效）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "nx_fit",
+    "description": "视图适应窗口。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "nx_save",
+    "description": "保存当前部件。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "nx_line",
+    "description": "画独立直线（可作拉伸/扫掠截面）：两端点 x1,y1,z1 → x2,y2,z2。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x1": {
+          "type": "number"
+        },
+        "y1": {
+          "type": "number"
+        },
+        "z1": {
+          "type": "number"
+        },
+        "x2": {
+          "type": "number"
+        },
+        "y2": {
+          "type": "number"
+        },
+        "z2": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "x1",
+        "y1",
+        "z1",
+        "x2",
+        "y2",
+        "z2"
+      ]
+    }
+  },
+  {
+    "name": "nx_spline",
+    "description": "艺术样条（过点）：pts=\"x,y,z;x,y,z;...\"，deg 阶数默认 3。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pts": {
+          "type": "string"
+        },
+        "deg": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pts"
+      ]
+    }
+  },
+  {
+    "name": "nx_point",
+    "description": "创建点对象：x/y/z 坐标。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z"
+      ]
+    }
+  },
+  {
+    "name": "nx_sketch",
+    "description": "新建草图（默认 XY 平面，指定原点 x/y/z 与可选 X 轴方向 xx/xy/xz）。建空草图，配合 line 加几何。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "xx": {
+          "type": "number"
+        },
+        "xy": {
+          "type": "number"
+        },
+        "xz": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "nx_offcurve",
+    "description": "偏置曲线：src 源曲线特征名，dist 偏置距离。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string"
+        },
+        "dist": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "src"
+      ]
+    }
+  },
+  {
+    "name": "nx_bridge",
+    "description": "桥接曲线：c1/c2 两条曲线特征名。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "c1": {
+          "type": "string"
+        },
+        "c2": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "c1",
+        "c2"
+      ]
+    }
+  },
+  {
+    "name": "nx_join",
+    "description": "连结曲线：curves=逗号分隔曲线名，连成一条样条。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "curves": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "curves"
+      ]
+    }
+  },
+  {
+    "name": "nx_project",
+    "description": "投影曲线：curves=曲线名列表，face=目标面所在特征名，dx/dy/dz 投影方向。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "curves": {
+          "type": "string"
+        },
+        "face": {
+          "type": "string"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "curves",
+        "face"
+      ]
+    }
+  },
+  {
+    "name": "nx_trimcurve",
+    "description": "修剪曲线：curve 被修剪曲线，bound 边界对象名，x/y/z 参考点，ext 1=延伸 0=修剪。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "curve": {
+          "type": "string"
+        },
+        "bound": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "ext": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "curve",
+        "bound"
+      ]
+    }
+  },
+  {
+    "name": "nx_curvelength",
+    "description": "曲线长度（编辑弧长）：curve 曲线名，len 目标长度，method 1=增量 2=总长，loc 1=起点端 2=终点端，shape 0=自然 1=线性 2=圆。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "curve": {
+          "type": "string"
+        },
+        "len": {
+          "type": "number"
+        },
+        "method": {
+          "type": "number"
+        },
+        "loc": {
+          "type": "number"
+        },
+        "shape": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "curve",
+        "len"
+      ]
+    }
+  },
+  {
+    "name": "nx_profile",
+    "description": "轮廓拉伸：在 y=y0 的 XZ 平面给点串 pts=\"x,z;x,z;...\" 闭合，沿 +Y 拉厚 t。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "y0": {
+          "type": "number"
+        },
+        "t": {
+          "type": "number"
+        },
+        "pts": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pts",
+        "t"
+      ]
+    }
+  },
+  {
+    "name": "nx_revolve",
+    "description": "回转 360°：绕 +Y 轴，轴心 cx/cz，profile=\"r,y;r,y;...\"（半径,轴向位置）闭合轮廓。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cx": {
+          "type": "number"
+        },
+        "cz": {
+          "type": "number"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile"
+      ]
+    }
+  },
+  {
+    "name": "nx_hole",
+    "description": "简单孔：位置 x/y/z，方向 dx/dy/dz（默认 -Y），直径 dia，深度 depth，刀尖角 angle。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "dia": {
+          "type": "number"
+        },
+        "depth": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "dia",
+        "depth"
+      ]
+    }
+  },
+  {
+    "name": "nx_sweep",
+    "description": "扫掠：guide=引导线特征名，section=截面特征名，solid 1=实体 0=片体。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "guide": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "solid": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "guide",
+        "section"
+      ]
+    }
+  },
+  {
+    "name": "nx_torus",
+    "description": "圆环管（轮胎）：轮心 cx/cz 绕 +Y，路径半径 R，管径 dia。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cx": {
+          "type": "number"
+        },
+        "cz": {
+          "type": "number"
+        },
+        "R": {
+          "type": "number"
+        },
+        "dia": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "R",
+        "dia"
+      ]
+    }
+  },
+  {
+    "name": "nx_blend",
+    "description": "边倒圆：对 name 特征的实体所有边倒圆，r 半径。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "r": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "r"
+      ]
+    }
+  },
+  {
+    "name": "nx_chamfer",
+    "description": "倒斜角：edges=特征名列表（取其体全部边），o1 偏置，o2 第二偏置（sub=2 双偏置时用），sub 1=单偏置 2=双偏置。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "edges": {
+          "type": "string"
+        },
+        "o1": {
+          "type": "number"
+        },
+        "o2": {
+          "type": "number"
+        },
+        "sub": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "edges"
+      ]
+    }
+  },
+  {
+    "name": "nx_unite",
+    "description": "合并（布尔加）：names=逗号分隔特征名列表，全部并成一个体。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "names"
+      ]
+    }
+  },
+  {
+    "name": "nx_trimbody",
+    "description": "修剪体：target 目标特征名，tool 工具体特征名（取其中间面），keep 1/0 保留方向。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "keep": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "tool"
+      ]
+    }
+  },
+  {
+    "name": "nx_shell",
+    "description": "抽壳：face=特征名（取其第一个面开口），t 壁厚。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "face": {
+          "type": "string"
+        },
+        "t": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "face",
+        "t"
+      ]
+    }
+  },
+  {
+    "name": "nx_offsetface",
+    "description": "偏置（面）：face 特征名，faceidx 面序号，offset 距离（正=外侧）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "face": {
+          "type": "string"
+        },
+        "faceidx": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "face",
+        "offset"
+      ]
+    }
+  },
+  {
+    "name": "nx_draft",
+    "description": "拔模：face 特征名 + faceidx 面序号，拔模参考点 x/y/z，方向 dx/dy/dz，angle 角度。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "face": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "faceidx": {
+          "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "face",
+        "ref",
+        "angle"
+      ]
+    }
+  },
+  {
+    "name": "nx_mirror",
+    "description": "镜像体：src 特征名，镜像平面过点 px/py/pz、法向 dx/dy/dz。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string"
+        },
+        "px": {
+          "type": "number"
+        },
+        "py": {
+          "type": "number"
+        },
+        "pz": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "src"
+      ]
+    }
+  },
+  {
+    "name": "nx_mirrorfeat",
+    "description": "镜像特征：srcs=逗号分隔特征名，镜像平面过点 px/py/pz、法向 dx/dy/dz。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "srcs": {
+          "type": "string"
+        },
+        "px": {
+          "type": "number"
+        },
+        "py": {
+          "type": "number"
+        },
+        "pz": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "srcs"
+      ]
+    }
+  },
+  {
+    "name": "nx_iset",
+    "description": "阵列特征（线性实例化）：src 源特征名，nx/ny X/Y 向数量，dx/dy X/Y 向间距。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string"
+        },
+        "nx": {
+          "type": "number"
+        },
+        "ny": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "src"
+      ]
+    }
+  },
+  {
+    "name": "nx_array",
+    "description": "阵列（变换复制体）：src 特征名，n 数量，dx/dy/dz 方向，offset 步距。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string"
+        },
+        "n": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "src",
+        "n"
+      ]
+    }
+  },
+  {
+    "name": "nx_compare",
+    "description": "比较体：a/b 两个特征名，返回 equivalent 1/0。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "name": "nx_bplane",
+    "description": "有界平面：curves=逗号分隔闭合共面曲线名 → 平面片体。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "curves": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "curves"
+      ]
+    }
+  },
+  {
+    "name": "nx_grid",
+    "description": "通过曲线网格：sections=逗号分隔截面线名（≥2），spine 脊线可空，solid 1=实体 0=片体。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sections": {
+          "type": "string"
+        },
+        "spine": {
+          "type": "string"
+        },
+        "deg": {
+          "type": "number"
+        },
+        "solid": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sections"
+      ]
+    }
+  },
+  {
+    "name": "nx_bridgesurf",
+    "description": "桥接曲面：f1/f2 两个特征名（各取第一个面），cont 1=相切 2=曲率。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "f1": {
+          "type": "string"
+        },
+        "f2": {
+          "type": "string"
+        },
+        "cont": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "f1",
+        "f2"
+      ]
+    }
+  },
+  {
+    "name": "nx_trimsheet",
+    "description": "修剪片体：sheet 片体特征名，curves=逗号分隔边界曲线名，dx/dy/dz 投影方向。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sheet": {
+          "type": "string"
+        },
+        "curves": {
+          "type": "string"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sheet",
+        "curves"
+      ]
+    }
+  },
+  {
+    "name": "nx_patch",
+    "description": "修补开口/补片体：target 实体特征名，tool 片体特征名，reverse 0/1。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "reverse": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "tool"
+      ]
+    }
+  },
+  {
+    "name": "nx_sew",
+    "description": "缝合：a/b 两个片体特征名。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "name": "nx_thicken",
+    "description": "加厚：sheet 片体特征名，t1/t2 双向厚度。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sheet": {
+          "type": "string"
+        },
+        "t1": {
+          "type": "number"
+        },
+        "t2": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sheet"
+      ]
+    }
+  },
+  {
+    "name": "nx_healsurf",
+    "description": "修复曲面：body 片体特征名。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_facejoin",
+    "description": "连结面（原有）：body 特征名，faceidx/faceidx2 两个面序号，opt 1=片体 2=实体。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "faceidx": {
+          "type": "number"
+        },
+        "faceidx2": {
+          "type": "number"
+        },
+        "opt": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_trimextend",
+    "description": "修剪和延伸：target/tool 特征名+faceidx/toolidx 取面，extend 延伸距离，keep 1=保留 0=移除。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "faceidx": {
+          "type": "number"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "toolidx": {
+          "type": "number"
+        },
+        "extend": {
+          "type": "number"
+        },
+        "keep": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "tool"
+      ]
+    }
+  },
+  {
+    "name": "nx_flatpattern",
+    "description": "预留钣金展开入口，当前返回 NOT_SUPPORTED。片体一步式成型分析可用 nx_onestep。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "faceidx": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_onestep",
+    "description": "分析可成型性-一步式（NXOpen BodyDes::OnestepUnform）：body 实体/片体名，thick 料厚(mm)，process 0=整体展开 1=中间展开，surface middle/outer/inner=输入面类型，fixbase 必传 1（约束基准面全部边线+孔线，默认 0 展开会整体漂移）。产出物只有展开轮廓线，片体最终清场删除。求解耗时可能超过 1 分钟，超时后特征仍会在后台完成。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "thick": {
+          "type": "number"
+        },
+        "process": {
+          "type": "number"
+        },
+        "surface": {
+          "type": "string"
+        },
+        "object": {
+          "type": "number"
+        },
+        "fixbase": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_featdetail",
+    "description": "列当前部件所有特征的：tag、NX 特征类型字符串（如 EXTRACT / OFFSET_SURF / ONESTEP_UNFORM）、名字。用于看清楚别人做了哪些特征。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "nx_extract_all",
+    "description": "抽取几何特征-面（自动挑外表面，法向朝外）：body 实体名，all 1=抽全部面（默认只抽外表面），会缝合为一张片体并用 name 命名。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "all": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_extract_chain",
+    "description": "抽取面（一次成片）：body 实体名，自动识别外表面后交给 NXOpen ExtractFaceBuilder，生成【一个】抽取面特征（而不是每个面一个）。mode 0=按面列表，1=第一个面作种子相切扩展；angle 相切角容差(度)。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_showoutline",
+    "description": "单独显示轮廓：把部件内所有曲线/样条移到指定图层并强制显示（默认 200 层），同时设颜色（默认 186=青色，-1=不改）和线宽（默认 1=One 细线，-1=不改）。手册要求展开轮廓必须 186 色+One 宽，导 DWG 前必备。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "layer": {
+          "type": "number"
+        },
+        "color": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "nx_showprofile",
+    "description": "显示一步式的展开轮廓（NXOpen DisplayProfile，等价界面“显示模型边界”）：feature 为一步式特征 tag，不传则取最后一个。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "nx_wcsorient",
+    "description": "WCS 定位（原生，不依赖外挂）：x/y/z 为原点，m0..m8 为 3x3 姿态矩阵（行优先，默认单位矩阵=绝对坐标系）。抽取面之前调用，保证脱模方向 Z+ 正确。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "m0": {
+          "type": "number"
+        },
+        "m1": {
+          "type": "number"
+        },
+        "m2": {
+          "type": "number"
+        },
+        "m3": {
+          "type": "number"
+        },
+        "m4": {
+          "type": "number"
+        },
+        "m5": {
+          "type": "number"
+        },
+        "m6": {
+          "type": "number"
+        },
+        "m7": {
+          "type": "number"
+        },
+        "m8": {
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "nx_autoorient",
+    "description": "只读判向（不旋转实体！）：顶点 PCA 求顶点云最薄方向并摆正 WCS。仅用于诊断对照；摆正零件用 nx_orient_max（最大平面法向→Z）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_import_step",
+    "description": "导入 STEP 文件（newpart=1 导到新部件，0 导到当前工作部件）。路径支持中文。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "newpart": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    }
+  },
+  {
+    "name": "nx_measure_thick",
+    "description": "测零件厚度（薄板近似 t=2V/A，质量属性法），返回 volume/area/thickness_est。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_orient_part",
+    "description": "PCA 诊断对照（不用于摆正！）：顶点 PCA 求「最薄方向」并旋转实体对齐。斜弯件该方向≠最大平面法向（实测差 5°），摆正一律用 nx_orient_max。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_orient_max",
+    "description": "摆正零件（开局首选，唯一方法）：找面积最大的面（不限平面）→ 取该面 UV 最中心处法向 → 绕面中心旋转实体使其 = +Z → WCS 归绝对。body 为实体名或 tag。做完全用 nx_maxface 复测验证（应返回 nx=(0,0,1) 且 center 不变）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_maxface",
+    "description": "只读查询：返回实体中面积最大面（不限平面）的 UV 中心法向 nx、面中心 center、面积 area、面类型 ftype（22=平面）、平面数/总面数。用于摆正前判向和摆正后复测验证。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_close_part",
+    "description": "保存并关闭当前部件（不退出 NX），用于连续处理多个件。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "nx_subtract",
+    "description": "布尔减：target 实体减去 tools（逗号分隔多个）。用于刀口孔、让位孔、安装孔、卸料腔。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "tools"
+      ]
+    }
+  },
+  {
+    "name": "nx_bodies",
+    "description": "列出部件内全部实体/片体：返回 tag|solid/sheet|faces。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "nx_bodyinfo",
+    "description": "单个实体信息：包络六值、尺寸、体积、面积、面数、钢重估算。body 传 tag 或名字。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_delbody",
+    "description": "删除实体（清占位体）。body 传 tag 或名字。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_density",
+    "description": "净重：体积×密度。rho 默认 7.85（钢），铝 2.7。返回体积、克重、千克。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "rho": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_move",
+    "description": "移动/复制实体：names 逗号分隔；mode=move|copy；平移给 dx/dy/dz，旋转给 axis=x|y|z + angle(度)。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "names": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "dz": {
+          "type": "number"
+        },
+        "axis": {
+          "type": "string"
+        },
+        "angle": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "names"
+      ]
+    }
+  },
+  {
+    "name": "nx_extrude",
+    "description": "拉伸成体：names=片体/特征(tag)，dir=x/y/z，start+length，taper=拔模角(度)，sign=0新建/1加/2减/3交。自动只取片体的外轮廓闭环并排好序；平面闭合轮廓出实体，曲面（穹面）闭合轮廓只能出片体带（几何限制）。做凸模、镶块、刀口毛坯。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "names": {
+          "type": "string"
+        },
+        "dir": {
+          "type": "string"
+        },
+        "start": {
+          "type": "number"
+        },
+        "length": {
+          "type": "number"
+        },
+        "taper": {
+          "type": "number"
+        },
+        "sign": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "names"
+      ]
+    }
+  },
+  {
+    "name": "nx_mirror_body",
+    "description": "镜像体：过点(px,py,pz)+法向(nx,ny,nz)建固定基准面并镜像。对称件做半边再镜像。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "px": {
+          "type": "number"
+        },
+        "py": {
+          "type": "number"
+        },
+        "pz": {
+          "type": "number"
+        },
+        "nx": {
+          "type": "number"
+        },
+        "ny": {
+          "type": "number"
+        },
+        "nz": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_iset_linear",
+    "description": "线性阵列：nx×dx + ny×dy 阵列一组特征（names=特征名/多个）。孔阵列/镶块排布。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "names": {
+          "type": "string"
+        },
+        "nx": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "ny": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "names"
+      ]
+    }
+  },
+  {
+    "name": "nx_iset_circular",
+    "description": "圆周阵列：绕 point(px,py,pz)+axis(x/y/z)，num 个、angle 度间隔。法兰孔/散热孔。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "names": {
+          "type": "string"
+        },
+        "num": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "px": {
+          "type": "number"
+        },
+        "py": {
+          "type": "number"
+        },
+        "pz": {
+          "type": "number"
+        },
+        "axis": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "names"
+      ]
+    }
+  },
+  {
+    "name": "nx_offsetsheet",
+    "description": "偏置曲面（整个片体的体的面）：sheet 片体名/tag，dist 偏置距离(mm，取料厚一半)，reverse 1=反向（抽外表面时往内偏，默认1）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sheet": {
+          "type": "string"
+        },
+        "dist": {
+          "type": "number"
+        },
+        "reverse": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sheet",
+        "dist"
+      ]
+    }
+  },
+  {
+    "name": "nx_drawing",
+    "description": "建图纸页：name 图纸名，width/height 尺寸mm（默认 A3 420×297），scnum/scden 比例（1/1），first 1=第一角投影 0=第三角。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "scnum": {
+          "type": "number"
+        },
+        "scden": {
+          "type": "number"
+        },
+        "first": {
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "nx_baseview",
+    "description": "放基本视图（俯视图）：sheet 图纸tag（nx_drawing 返回的 sheet tag），x/y 图纸放置坐标mm，scale 视图比例（默认1）。基本视图是其它视图的父视图。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sheet": {
+          "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "sheet"
+      ]
+    }
+  },
+  {
+    "name": "nx_viewproj",
+    "description": "投影视图：base 父视图tag（nx_baseview 返回），x/y 放置坐标，dir 0=仰 1=右视 2=俯 3=左视（相对父视图方位）。默认1=右视图。样式继承用户默认设置（与基本视图一致）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "dir": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "base"
+      ]
+    }
+  },
+  {
+    "name": "nx_centerview",
+    "description": "视图居中：把图纸上的视图移到图纸正中央（自动算视图边界与图纸尺寸的偏移）。view 传视图 tag，传 0 = 取当前图纸第一个视图。放完基本视图/投影视图后调它一次即居中。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "nx_export_dwg",
+    "description": "导出 DWG/DXF：input 源 prt 文件全路径，output 输出全路径（后缀决定也无妨，fmt 才是准），names 图纸名列表（如 \"Sheet 1\"，空=当前图纸），fmt 0=DXF 1=DWG。导图纸的曲线/标注/结构。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "string"
+        },
+        "output": {
+          "type": "string"
+        },
+        "names": {
+          "type": "string"
+        },
+        "fmt": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "input",
+        "output"
+      ]
+    }
+  },
+  {
+    "name": "nx_curvature_comb",
+    "description": "【P0 曲线曲率梳】沿曲线采样算曲率并在 210 层画出梳形线，同时回传数值：minRadius(mm)、maxCurv(1/mm)、peaks 波峰数、inflections 低曲率点（拐点候选）数、length、firstLow 坐标。骨架线光顺的唯一量化依据。curve 传曲线名或 tag；samples 采样数（默认64）；comb=0 只算不画；scale 梳齿缩放（0=自动）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "curve": {
+          "type": "string"
+        },
+        "samples": {
+          "type": "number"
+        },
+        "comb": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "curve"
+      ]
+    }
+  },
+  {
+    "name": "nx_zebra",
+    "description": "【P0 斑马线/反射分析】在面上生成反射条纹（NXOpen ReflectionAnalysisBuilder1），肉眼判 G2 有无断点、G3 过渡是否柔和。body 传实体/片体名（取全部面）或 faces 传逗号分隔面 tag。lines 0-4 条纹密度，thickness 0-2 线宽，orientation 0-2 方向。只出显示对象，不改几何。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "faces": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "number"
+        },
+        "thickness": {
+          "type": "number"
+        },
+        "orientation": {
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "nx_continuity_check",
+    "description": "【P0 边缘连续性检查】沿公共边采样，实测 G0(mm 位置差) / G1(deg 法向夹角) / G2(1/mm 跨边法曲率差)，回传 max 与 avg、超差最差点坐标，并建 SurfaceContinuityAnalysis 显示对象。edge 传边 tag；face1/face2 可省略（自动取该边两个邻面）；samples 采样数（默认32）。G2 为底线时看 G2max 是否 <0.002 量级。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "edge": {
+          "type": "string"
+        },
+        "face1": {
+          "type": "string"
+        },
+        "face2": {
+          "type": "string"
+        },
+        "samples": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "edge"
+      ]
+    }
+  },
+  {
+    "name": "nx_deviation",
+    "description": "【P0 偏差分析】目标面网格采样后逐点算到参照对象的最小距离，回传 max/avg/rms/min(mm)、超差点数 over、是否 pass、最差点坐标，并建 DeviationGauge 显示对象。target 传实体/片体名（取全部面）或 tfaces 传面 tag 列表；ref 传参照实体/片体/面。samples 总采样点数（默认200），tol 公差（默认0.05mm，A级常用0.02-0.05）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tfaces": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "samples": {
+          "type": "number"
+        },
+        "tol": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "ref"
+      ]
+    }
+  },
+  {
+    "name": "nx_smooth_pole",
+    "description": "【P1 光顺极点】对单张 B 曲面做极点光顺（NXOpen PoleSmoothingBuilder），只动指定极点行，主型区曲率不被扰动。face 传面 tag；factor 光顺因子 0-100（A级常用30-60）；percent 修改百分比 0-100（默认100）；poles 可选极点索引，逗号分隔（如 \"1,2,3\"），不传=按因子全选。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "face": {
+          "type": "string"
+        },
+        "factor": {
+          "type": "number"
+        },
+        "percent": {
+          "type": "number"
+        },
+        "poles": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "face"
+      ]
+    }
+  },
+  {
+    "name": "nx_fit_surface",
+    "description": "【P1 拟合曲面/重拟合】取体内面积最大的面，按等参方向抽 ncurves 条截面样条（每条 samples 点），通过曲线重新建一张片体——用于降阶光顺、去掉原始面的碎面/多余节点。回传新片体 tag 与原面到新面的偏差 devMax/devAvg(mm)。body 传实体/片体名；ncurves 截面数（默认6）；samples 每条点数（默认25）；deg 阶数（默认3）；dir=u|v 抽取方向。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "ncurves": {
+          "type": "number"
+        },
+        "samples": {
+          "type": "number"
+        },
+        "deg": {
+          "type": "number"
+        },
+        "dir": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_bridge_curve_g2",
+    "description": "【P1 桥接曲线 G2】用 BridgeCurveBuilderEx 建桥接曲线，两端可显式指定 G1/G2/G3 连续性（原 nx_bridge 只能 G1）。c1/c2 两条曲线名或 tag；cont 1=G1 2=G2 3=G3（默认2）。替代「修剪后直接拼接」，端点曲率无跳变。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "c1": {
+          "type": "string"
+        },
+        "c2": {
+          "type": "string"
+        },
+        "cont": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "c1",
+        "c2"
+      ]
+    }
+  },
+  {
+    "name": "nx_match_edge",
+    "description": "【P1 匹配边】把一条边匹配到目标面并指定 G0/G1/G2/G3 连续性（NXOpen MatchEdgeBuilder）——只改边界窄条，不扰动中间主型。edge 传要改的边 tag；target 传目标面 tag；cont 1=G1 2=G2 3=G3（默认2）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "edge": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "cont": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "edge",
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "nx_blend_variable",
+    "description": "【P2 可变半径倒圆】沿一条边按控制点设不同半径（EdgeBlendBuilder + 变半径点）。翼子板棱线、轮拱外扩过渡必需。edge 传边 tag；pts=\"p1,r1;p2,r2;...\"，p 为沿边弧长百分比 0-100，r 为半径 mm，至少 2 组。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "edge": {
+          "type": "string"
+        },
+        "pts": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "edge",
+        "pts"
+      ]
+    }
+  },
+  {
+    "name": "nx_offset_curve_variable",
+    "description": "【P2 变距偏置曲线】沿曲线按控制点变距离偏置，再连成样条（UF 原生 offset 只支持等距）。内凹腰线、轮拱过渡用它。curve 传曲线名/tag；pts=\"p1,d1;p2,d2;...\"，p 为 0-100 百分比、d 为偏置距离 mm（负值反向）；samples 采样数（默认40）；name 结果曲线名。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "curve": {
+          "type": "string"
+        },
+        "pts": {
+          "type": "string"
+        },
+        "samples": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "curve",
+        "pts"
+      ]
+    }
+  },
+  {
+    "name": "nx_face_min_radius",
+    "description": "【P2 最小曲率半径】遍历体内每个面做 UV 网格采样，取主曲率半径最小值，回传 minRadius(mm)、所在 faceIdx、坐标 at，以及小于 limit 的面清单。用于冲压可行性：最小半径太小会开裂或无法脱模。body 传实体/片体名；samples 每面网格边数（默认18）；limit 报告阈值 mm（0=只报全局最小）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "samples": {
+          "type": "number"
+        },
+        "limit": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_section_deviation",
+    "description": "【P2 截面偏差】沿曲线/边采样，逐点算到参照对象的最小距离，回传 max/avg/rms/min(mm)、超差点数、最差点坐标。正向设计时用「截面线↔理论线」做偏差，替代点云偏差。curve 传曲线/边 tag；ref 传参照曲线/边/面/体；samples 采样数（默认100）；tol 公差 mm（默认0.05）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "curve": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "samples": {
+          "type": "number"
+        },
+        "tol": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "curve",
+        "ref"
+      ]
+    }
+  },
+  {
+    "name": "nx_extract_sheet",
+    "description": "【抽取面为片体】把实体的面抽取成独立片体。nx_match_edge / nx_smooth_pole 这类曲面编辑工具只接受片体，直接传实体边会报 'edge ... suppressed or modeled away'，所以先用本命令抽成片体再编辑。face 传面 tag；或 body 传体 tag（all=1 抽全部面，默认只抽第一个面）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "face": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "all": {
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "nx_run_journal",
+    "description": "【兜底通用执行器】跑一段 NXOpen Python 并回传 stdout。走 NX 自带 run_journal.exe，在【独立批处理会话】里执行，不影响也不会带崩当前 NX 窗口；但等待期间 NX 界面会卡住。脚本自己拿 Session：s=NXOpen.Session.GetSession()。file 传 .py 全路径，或 code 直接传代码（用 \\n 换行）；part 可选，传了会先 OpenBaseDisplay 该部件；wait 超时秒数（默认180）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "part": {
+          "type": "string"
+        },
+        "wait": {
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "nx_edges",
+    "description": "【边枚举】列出实体/片体的全部边：tag、长度、相邻面 tag。nx_continuity_check / nx_blend_variable / nx_match_edge 都要传边 tag，先调它拿。body 传实体/片体名或 tag；max 最多返回条数（默认200）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_faces",
+    "description": "【面枚举】列出实体/片体的全部面：tag、面类型（22=平面）、面积。nx_zebra 的 faces / nx_deviation 的 tfaces / nx_match_edge 的 target 都要传面 tag。body 传实体/片体名或 tag；max 最多返回条数（默认200）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_process_sketch_create",
+    "description": "在工作部件中新建参数化草图。原点x/y/z、草图X轴xx/xy/xz和可选平面法向nx/ny/nz均用工作部件模型坐标。若省略nx/ny/nz，继续使用原有平面构造。指定法向时，非零法向必须与非零X轴正交。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "default": 0
+        },
+        "y": {
+          "type": "number",
+          "default": 0
+        },
+        "z": {
+          "type": "number",
+          "default": 0
+        },
+        "xx": {
+          "type": "number",
+          "default": 1
+        },
+        "xy": {
+          "type": "number",
+          "default": 0
+        },
+        "xz": {
+          "type": "number",
+          "default": 0
+        },
+        "nx": {
+          "type": "number",
+          "description": "可选平面法向X分量"
+        },
+        "ny": {
+          "type": "number",
+          "description": "可选平面法向Y分量"
+        },
+        "nz": {
+          "type": "number",
+          "description": "可选平面法向Z分量"
+        },
+        "name": {
+          "type": "string",
+          "default": "process_sketch"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_sketch_geometry",
+    "description": "向草图添加直线、圆、圆弧或闭合矩形。坐标为草图局部XY坐标，圆弧角度为弧度。返回创建的几何tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sketch",
+        "kind"
+      ],
+      "properties": {
+        "sketch": {
+          "type": "string",
+          "description": "草图tag或唯一对象名"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "line",
+            "circle",
+            "arc",
+            "rectangle"
+          ]
+        },
+        "x1": {
+          "type": "number"
+        },
+        "y1": {
+          "type": "number"
+        },
+        "x2": {
+          "type": "number"
+        },
+        "y2": {
+          "type": "number"
+        },
+        "cx": {
+          "type": "number",
+          "default": 0
+        },
+        "cy": {
+          "type": "number",
+          "default": 0
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "start": {
+          "type": "number",
+          "default": 0
+        },
+        "end": {
+          "type": "number",
+          "default": 6.283185307179586
+        },
+        "x": {
+          "type": "number",
+          "default": 0
+        },
+        "y": {
+          "type": "number",
+          "default": 0
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "infer": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_sketch_constraint",
+    "description": "为草图几何创建固定、水平、垂直、重合、平行、垂直于或相切几何约束。coincident/parallel/perpendicular/tangent需要第二对象b，a_point/b_point可取whole、start、end或center。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sketch",
+        "type",
+        "a"
+      ],
+      "properties": {
+        "sketch": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "fixed",
+            "horizontal",
+            "vertical",
+            "coincident",
+            "parallel",
+            "perpendicular",
+            "tangent"
+          ]
+        },
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "a_point": {
+          "type": "string",
+          "enum": [
+            "whole",
+            "start",
+            "end",
+            "center"
+          ],
+          "default": "whole"
+        },
+        "b_point": {
+          "type": "string",
+          "enum": [
+            "whole",
+            "start",
+            "end",
+            "center"
+          ],
+          "default": "start"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_sketch_dimension",
+    "description": "向草图添加半径/直径尺寸，或两个几何之间的水平/垂直距离尺寸。尺寸标注位置at_x/at_y/at_z为模型坐标。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sketch",
+        "type",
+        "a"
+      ],
+      "properties": {
+        "sketch": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "radius",
+            "diameter",
+            "horizontal",
+            "vertical"
+          ]
+        },
+        "a": {
+          "type": "string",
+          "description": "弧/圆tag或第一个线性尺寸对象tag"
+        },
+        "b": {
+          "type": "string",
+          "description": "horizontal/vertical类型必填的第二几何tag"
+        },
+        "a_point": {
+          "type": "string",
+          "enum": [
+            "whole",
+            "start",
+            "end",
+            "center"
+          ],
+          "default": "whole"
+        },
+        "b_point": {
+          "type": "string",
+          "enum": [
+            "whole",
+            "start",
+            "end",
+            "center"
+          ],
+          "default": "whole"
+        },
+        "value": {
+          "type": "string",
+          "description": "可选的驱动尺寸值或NX表达式，例如 12.5"
+        },
+        "at_x": {
+          "type": "number",
+          "default": 0
+        },
+        "at_y": {
+          "type": "number",
+          "default": 0
+        },
+        "at_z": {
+          "type": "number",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_sketch_inspect",
+    "description": "读取草图的求解状态/自由度、原点、几何tag和约束tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sketch"
+      ],
+      "properties": {
+        "sketch": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 96,
+          "default": 48
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_sketch_solve",
+    "description": "重新计算草图约束状态和剩余自由度，并通过事务框架请求NX更新工作部件和依赖模型。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sketch"
+      ],
+      "properties": {
+        "sketch": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_feature_expressions",
+    "description": "列出指定特征或草图拥有的表达式，或将其中一条表达式的右侧设为新公式。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "feature"
+      ],
+      "properties": {
+        "feature": {
+          "type": "string",
+          "description": "特征/草图tag或唯一名称"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "list",
+            "set"
+          ],
+          "default": "list"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 96,
+          "default": 48
+        },
+        "expression": {
+          "type": "string",
+          "description": "set操作所用表达式tag"
+        },
+        "value": {
+          "type": "string",
+          "description": "set操作的新右侧公式"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_extrude_direction",
+    "description": "沿任意三维方向、按start和end两端限值拉伸草图tag或封闭曲线tag列表。operation支持create/unite/subtract/intersect，布尔操作需要target实体tag。taper以度计。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sketch": {
+          "type": "string"
+        },
+        "curves": {
+          "type": "string",
+          "description": "逗号分隔的NX曲线tag，或与sketch二选一"
+        },
+        "dirx": {
+          "type": "number",
+          "default": 0
+        },
+        "diry": {
+          "type": "number",
+          "default": 0
+        },
+        "dirz": {
+          "type": "number",
+          "default": 1
+        },
+        "start": {
+          "type": "number",
+          "default": 0
+        },
+        "end": {
+          "type": "number",
+          "default": 1
+        },
+        "taper": {
+          "type": "number",
+          "minimum": -89,
+          "maximum": 89,
+          "default": 0
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "create",
+            "unite",
+            "subtract",
+            "intersect"
+          ],
+          "default": "create"
+        },
+        "target": {
+          "type": "string"
+        },
+        "tol": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "angle_tol": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.5
+        },
+        "allow_self_intersection": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_boolean_unite",
+    "description": "Unite one solid target with one or more solid tools. Inputs are retained only when requested.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "target",
+        "tools"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "retain_target": {
+          "type": "boolean",
+          "default": false
+        },
+        "retain_tools": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_boolean_subtract",
+    "description": "Subtract one or more solid tools from one solid target.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "target",
+        "tools"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "retain_target": {
+          "type": "boolean",
+          "default": false
+        },
+        "retain_tools": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_boolean_intersect",
+    "description": "Create the intersection of one solid target and one or more solid tools.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "target",
+        "tools"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "retain_target": {
+          "type": "boolean",
+          "default": false
+        },
+        "retain_tools": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_split_body",
+    "description": "Split one or more solid bodies with a sheet body or a constructed plane and return all resulting bodies.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "targets"
+      ],
+      "properties": {
+        "targets": {
+          "type": "string",
+          "description": "待分割实体或单体特征tag，逗号分隔"
+        },
+        "tools": {
+          "type": "string",
+          "description": "单个片体或平面工具tag"
+        },
+        "plane_origin": {
+          "type": "string",
+          "description": "x,y,z，与plane_normal一起使用"
+        },
+        "plane_normal": {
+          "type": "string",
+          "description": "x,y,z非零向量，与plane_origin一起使用"
+        },
+        "retain_tool": {
+          "type": "boolean",
+          "default": false
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_trim_body_ex",
+    "description": "Trim solid or sheet targets using selected faces/datums or a constructed plane.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "targets"
+      ],
+      "properties": {
+        "targets": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "plane_origin": {
+          "type": "string",
+          "description": "x,y,z"
+        },
+        "plane_normal": {
+          "type": "string",
+          "description": "x,y,z nonzero"
+        },
+        "reverse": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_trim_sheet_ex",
+    "description": "Project boundary objects onto one sheet body and keep or discard a region.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sheet",
+        "boundaries",
+        "region_point"
+      ],
+      "properties": {
+        "sheet": {
+          "type": "string"
+        },
+        "boundaries": {
+          "type": "string"
+        },
+        "region_point": {
+          "type": "string",
+          "description": "x,y,z on desired region"
+        },
+        "projection": {
+          "type": "string",
+          "enum": [
+            "face_normal",
+            "curve_normal",
+            "vector"
+          ],
+          "default": "face_normal"
+        },
+        "direction": {
+          "type": "string",
+          "description": "x,y,z, required for vector"
+        },
+        "keep_region": {
+          "type": "boolean",
+          "default": true
+        },
+        "copy_original": {
+          "type": "boolean",
+          "default": false
+        },
+        "extend_boundary": {
+          "type": "boolean",
+          "default": true
+        },
+        "allow_target_edges": {
+          "type": "boolean",
+          "default": false
+        },
+        "imprint_both_sides": {
+          "type": "boolean",
+          "default": true
+        },
+        "exact_geometry": {
+          "type": "boolean",
+          "default": true
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_trim_extend_ex",
+    "description": "Trim or extend selected sheet edges/faces to selected tools or make a corner.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "targets",
+        "tools"
+      ],
+      "properties": {
+        "targets": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "until",
+            "corner"
+          ],
+          "default": "until"
+        },
+        "retain_arrow_side": {
+          "type": "boolean",
+          "default": true
+        },
+        "reverse_target": {
+          "type": "boolean",
+          "default": false
+        },
+        "reverse_tool": {
+          "type": "boolean",
+          "default": false
+        },
+        "surface_shape": {
+          "type": "string",
+          "enum": [
+            "curvature",
+            "tangent",
+            "mirror"
+          ],
+          "default": "curvature"
+        },
+        "output": {
+          "type": "string",
+          "enum": [
+            "original",
+            "new_face",
+            "new_sheet"
+          ],
+          "default": "original"
+        },
+        "copy_original": {
+          "type": "boolean",
+          "default": false
+        },
+        "combine": {
+          "type": "boolean",
+          "default": true
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_extend_sheet_ex",
+    "description": "Extend sheet boundary edges by distance or to selected limiting faces/planes.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "edges"
+      ],
+      "properties": {
+        "edges": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "string",
+          "enum": [
+            "distance",
+            "selected"
+          ],
+          "default": "distance"
+        },
+        "distance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 5
+        },
+        "limit_tools": {
+          "type": "string"
+        },
+        "surface_shape": {
+          "type": "string",
+          "enum": [
+            "curvature",
+            "tangent",
+            "mirror"
+          ],
+          "default": "curvature"
+        },
+        "side_shape": {
+          "type": "string",
+          "enum": [
+            "automatic",
+            "tangent",
+            "orthogonal"
+          ],
+          "default": "automatic"
+        },
+        "output": {
+          "type": "string",
+          "enum": [
+            "original",
+            "new_face",
+            "new_sheet"
+          ],
+          "default": "original"
+        },
+        "copy_original": {
+          "type": "boolean",
+          "default": false
+        },
+        "reverse": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_sew_ex",
+    "description": "Sew sheet bodies with tolerance, solid or sheet preference and optional retention.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "targets",
+        "tools"
+      ],
+      "properties": {
+        "targets": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "preference": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "sheet"
+          ],
+          "default": "solid"
+        },
+        "retain_targets": {
+          "type": "boolean",
+          "default": false
+        },
+        "retain_tools": {
+          "type": "boolean",
+          "default": false
+        },
+        "multiple_sheets": {
+          "type": "boolean",
+          "default": false
+        },
+        "optimize_faces": {
+          "type": "boolean",
+          "default": false
+        },
+        "check_tangency": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_four_point_surface",
+    "description": "按四个点创建四点片体曲面。points 按边界顺序传四个点对象名或 tag，需持有 Studio Freeform 许可。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "points"
+      ],
+      "properties": {
+        "points": {
+          "type": "string",
+          "description": "按边界顺序传4个点对象名或tag"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_styled_sweep",
+    "description": "样式扫掠兼容工具。NX UF 沿一条引导曲线以固定方向扫掠一条截面曲线，生成片体或实体。实体要求闭合截面，输出为 NX 扫掠特征。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "section",
+        "guide"
+      ],
+      "properties": {
+        "section": {
+          "type": "string"
+        },
+        "guide": {
+          "type": "string"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "translate",
+            "keep_angle",
+            "make_normal",
+            "user_defined",
+            "arc_length"
+          ],
+          "default": "keep_angle",
+          "description": "固定方向平移，arc_length 选择弧长对齐，其余兼容值使用参数对齐。"
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "cubic",
+            "blend"
+          ],
+          "default": "blend",
+          "description": "单截面无截面间插值，保留此参数用于兼容。"
+        },
+        "body_preference": {
+          "type": "string",
+          "enum": [
+            "sheet",
+            "solid"
+          ],
+          "default": "sheet"
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_studio_surface",
+    "description": "艺术曲面，通过两条或更多截面曲线创建曲面，可选引导曲线和端部过渡控制。需持有 Studio Freeform 许可。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sections"
+      ],
+      "properties": {
+        "sections": {
+          "type": "string",
+          "description": "两条或更多截面曲线名或tag，逗号分隔"
+        },
+        "guides": {
+          "type": "string",
+          "description": "可选引导曲线名或tag，逗号分隔"
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "normal_to_end_sections",
+            "normal_to_all_sections",
+            "cubic",
+            "linear_and_blend",
+            "no_end_constraint"
+          ],
+          "default": "normal_to_end_sections"
+        },
+        "position_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_curve_mesh",
+    "description": "通过两组相交曲线创建网格曲面。primary 和 cross 各传至少两条曲线名或 tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "primary",
+        "cross"
+      ],
+      "properties": {
+        "primary": {
+          "type": "string",
+          "description": "至少两条大致平行的主曲线，逗号分隔"
+        },
+        "cross": {
+          "type": "string",
+          "description": "至少两条大致平行且与主曲线相交的交叉曲线，逗号分隔"
+        },
+        "construction": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "simple",
+            "spline_points"
+          ],
+          "default": "normal"
+        },
+        "body_preference": {
+          "type": "string",
+          "enum": [
+            "sheet",
+            "solid"
+          ],
+          "default": "sheet"
+        },
+        "intersection_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_geometry_properties",
+    "description": "返回实体或片体的面积、体积、质心、精确包围盒、面数、边数和误差估计。object 可填体名、单体特征名或 tag。单位统一为 mm、mm2、mm3。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "object": {
+          "type": "string",
+          "description": "实体、片体或单体特征的名称或 tag"
+        },
+        "accuracy": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.999,
+          "description": "质量属性计算精度"
+        }
+      },
+      "required": [
+        "object"
+      ]
+    }
+  },
+  {
+    "name": "nx_minimum_distance",
+    "description": "计算两个体、面、边、曲线或点对象之间的最小距离及两侧最近点。optimization=2 使用 NX 精确算法。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "first": {
+          "type": "string",
+          "description": "第一个对象名称或 tag"
+        },
+        "second": {
+          "type": "string",
+          "description": "第二个对象名称或 tag"
+        },
+        "optimization": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "default": 2,
+          "description": "NX 最小距离算法等级"
+        }
+      },
+      "required": [
+        "first",
+        "second"
+      ]
+    }
+  },
+  {
+    "name": "nx_face_evaluate",
+    "description": "按面参数 UV 计算点、单位法向、主曲率半径和主曲率。默认 u/v 是归一化 0..1 参数。normalized=false 时使用 uv_bounds 内的原始参数。平面主曲率为0，对应无限曲率半径以null返回。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "face": {
+          "type": "string",
+          "description": "面 tag 或名称"
+        },
+        "u": {
+          "type": "number",
+          "default": 0.5,
+          "description": "归一化模式为0..1，原始模式按面U参数范围校验"
+        },
+        "v": {
+          "type": "number",
+          "default": 0.5,
+          "description": "归一化模式为0..1，原始模式按面V参数范围校验"
+        },
+        "normalized": {
+          "type": "boolean",
+          "default": true,
+          "description": "false 时 u/v 直接按底层面参数传入"
+        },
+        "require_inside": {
+          "type": "boolean",
+          "default": true,
+          "description": "要求采样点在修剪面内"
+        }
+      },
+      "required": [
+        "face"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "normalized": {
+                "const": false
+              }
+            },
+            "required": [
+              "normalized"
+            ]
+          },
+          "else": {
+            "properties": {
+              "u": {
+                "minimum": 0,
+                "maximum": 1
+              },
+              "v": {
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "nx_draft_analysis",
+    "description": "沿指定脱模方向对实体或片体面做 UV 网格采样，汇总正拔模、负拔模和临界角，并可分页返回面级结果。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "实体或片体名称或 tag"
+        },
+        "dx": {
+          "type": "number",
+          "default": 0
+        },
+        "dy": {
+          "type": "number",
+          "default": 0
+        },
+        "dz": {
+          "type": "number",
+          "default": 1
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90,
+          "default": 3,
+          "description": "临界拔模角，单位度"
+        },
+        "samples_u": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "default": 5
+        },
+        "samples_v": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "default": 5
+        },
+        "reverse_normals": {
+          "type": "boolean",
+          "default": false
+        },
+        "face_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "face_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 40
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_sheet_boundaries",
+    "description": "列出片体的自由边界环、边数量、环周长、边长和端点坐标，可分页限制返回数量。boundary_limit与edge_limit的乘积须不超过64。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "片体名称或 tag"
+        },
+        "boundary_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "boundary_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32,
+          "default": 4
+        },
+        "edge_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "edge_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "default": 16
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_body_check",
+    "description": "检查体的数据结构、几何一致性和面面相交。可选 other 对第二个体做 NX 干涉检查。只读检查，不修改模型。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "待检查实体或片体名称或 tag"
+        },
+        "other": {
+          "type": "string",
+          "description": "可选的第二实体或片体，用于干涉检查"
+        },
+        "check_intersections": {
+          "type": "boolean",
+          "default": true
+        },
+        "max_faults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 40
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  {
+    "name": "nx_process_revolve",
+    "description": "沿指定轴旋转草图或闭合曲线。start/end 为角度，默认 0 到 360 度。operation 可选 create、unite、subtract、intersect。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sketch": {
+          "type": "string"
+        },
+        "curves": {
+          "type": "string",
+          "description": "逗号分隔的曲线tag"
+        },
+        "px": {
+          "type": "number",
+          "default": 0
+        },
+        "py": {
+          "type": "number",
+          "default": 0
+        },
+        "pz": {
+          "type": "number",
+          "default": 0
+        },
+        "dirx": {
+          "type": "number",
+          "default": 0
+        },
+        "diry": {
+          "type": "number",
+          "default": 0
+        },
+        "dirz": {
+          "type": "number",
+          "default": 1
+        },
+        "start": {
+          "type": "number",
+          "default": 0
+        },
+        "end": {
+          "type": "number",
+          "default": 360
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "create",
+            "unite",
+            "subtract",
+            "intersect"
+          ],
+          "default": "create"
+        },
+        "target": {
+          "type": "string"
+        },
+        "tol": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_mirror_feature",
+    "description": "按平面镜像一个或多个特征。平面由点 px/py/pz 和法向 nx/ny/nz 定义。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "features"
+      ],
+      "properties": {
+        "features": {
+          "type": "string",
+          "description": "逗号分隔的特征tag"
+        },
+        "px": {
+          "type": "number",
+          "default": 0
+        },
+        "py": {
+          "type": "number",
+          "default": 0
+        },
+        "pz": {
+          "type": "number",
+          "default": 0
+        },
+        "nx": {
+          "type": "number",
+          "default": 1
+        },
+        "ny": {
+          "type": "number",
+          "default": 0
+        },
+        "nz": {
+          "type": "number",
+          "default": 0
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_remove_parameters",
+    "description": "移除线、点、面所属特征或实体的参数，使几何成为可直接修改的结果。objects 接受逗号分隔的对象tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "objects"
+      ],
+      "properties": {
+        "objects": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_scale_body",
+    "description": "按均匀、轴对称或三轴方式缩放实体或片体，body可填体或单体特征tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "body"
+      ],
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "uniform",
+            "axisymmetric",
+            "general"
+          ],
+          "default": "uniform"
+        },
+        "factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
+        "axis_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "other_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "x_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "y_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "z_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "axis_x": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_y": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_z": {
+          "type": "number",
+          "default": 1
+        },
+        "point_x": {
+          "type": "number",
+          "default": 0
+        },
+        "point_y": {
+          "type": "number",
+          "default": 0
+        },
+        "point_z": {
+          "type": "number",
+          "default": 0
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_pattern_feature",
+    "description": "对一个或多个 NX 特征创建关联阵列。type=rectangular 或 circular。矩形 count_x/count_y 表示各方向实例数，pitch_x/pitch_y 表示相邻间距，默认沿模型 X/Y。圆形 count 表示总实例数（包含种子体），angle 为完整阵列角度，默认绕中心 Z 轴。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "features"
+      ],
+      "properties": {
+        "features": {
+          "type": "string",
+          "minLength": 1,
+          "description": "逗号分隔的 NX 特征 tag"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "rectangular",
+            "circular"
+          ],
+          "default": "rectangular"
+        },
+        "count_x": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 2
+        },
+        "count_y": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 1
+        },
+        "pitch_x": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 10
+        },
+        "pitch_y": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 10
+        },
+        "x_dir_x": {
+          "type": "number",
+          "default": 1
+        },
+        "x_dir_y": {
+          "type": "number",
+          "default": 0
+        },
+        "x_dir_z": {
+          "type": "number",
+          "default": 0
+        },
+        "y_dir_x": {
+          "type": "number",
+          "default": 0
+        },
+        "y_dir_y": {
+          "type": "number",
+          "default": 1
+        },
+        "y_dir_z": {
+          "type": "number",
+          "default": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 6
+        },
+        "angle": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360,
+          "default": 360
+        },
+        "center_x": {
+          "type": "number",
+          "default": 0
+        },
+        "center_y": {
+          "type": "number",
+          "default": 0
+        },
+        "center_z": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_x": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_y": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_z": {
+          "type": "number",
+          "default": 1
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_pattern_body",
+    "description": "对一个实体或片体创建关联阵列。type=rectangular 或 circular。矩形 count_x/count_y 表示各方向实例数，pitch_x/pitch_y 为相邻间距。圆形 count 表示总实例数（包含种子体），angle 为完整阵列角度。距离使用当前部件单位，默认方向为模型 X/Y，旋转轴默认模型 Z 轴。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "bodies"
+      ],
+      "properties": {
+        "bodies": {
+          "type": "string",
+          "minLength": 1,
+          "description": "一个 NX 实体或片体 tag"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "rectangular",
+            "circular"
+          ],
+          "default": "rectangular"
+        },
+        "count_x": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 2
+        },
+        "count_y": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 1
+        },
+        "pitch_x": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 10
+        },
+        "pitch_y": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 10
+        },
+        "x_dir_x": {
+          "type": "number",
+          "default": 1
+        },
+        "x_dir_y": {
+          "type": "number",
+          "default": 0
+        },
+        "x_dir_z": {
+          "type": "number",
+          "default": 0
+        },
+        "y_dir_x": {
+          "type": "number",
+          "default": 0
+        },
+        "y_dir_y": {
+          "type": "number",
+          "default": 1
+        },
+        "y_dir_z": {
+          "type": "number",
+          "default": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 6
+        },
+        "angle": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360,
+          "default": 360
+        },
+        "center_x": {
+          "type": "number",
+          "default": 0
+        },
+        "center_y": {
+          "type": "number",
+          "default": 0
+        },
+        "center_z": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_x": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_y": {
+          "type": "number",
+          "default": 0
+        },
+        "axis_z": {
+          "type": "number",
+          "default": 1
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "nx_process_mirror_body",
+    "description": "按已有基准面镜像实体或片体，默认保留源体并保持关联。plane 必须为基准平面 tag。",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "body"
+      ],
+      "properties": {
+        "body": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plane": {
+          "type": "string",
+          "minLength": 1,
+          "description": "NX 基准平面 tag"
+        },
+        "plane_x": {
+          "type": "number",
+          "default": 0
+        },
+        "plane_y": {
+          "type": "number",
+          "default": 0
+        },
+        "plane_z": {
+          "type": "number",
+          "default": 0
+        },
+        "normal_x": {
+          "type": "number",
+          "default": 1
+        },
+        "normal_y": {
+          "type": "number",
+          "default": 0
+        },
+        "normal_z": {
+          "type": "number",
+          "default": 0
+        },
+        "associative": {
+          "type": "boolean",
+          "default": true
+        },
+        "delete_source": {
+          "type": "boolean",
+          "default": false
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+]
