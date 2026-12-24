@@ -20,8 +20,8 @@ The archive extracts into one project folder. Run commands from the folder conta
    Use the sharing archive as the publication source. The desktop package also contains private reference material and a local test part. Project sources reference the user's installed headers and libraries.
 
 2. **核对权限 · Review rights**  
-   发布者确认原创代码、贡献和自编译 DLL 的分享权限，按项目所有者决定补充许可证。仓库当前保留授权选择。项目不代表 Siemens。  
-   The owner decides the project license and verifies the right to distribute contributed code and compiled plug-ins. Licensing is pending the owner's decision. This is an independent community integration.
+   发布者确认原创代码、贡献和自编译 DLL 的分享权限。项目代码以 [MIT License](../LICENSE) 发布。项目不代表 Siemens。  
+   The owner verifies the right to distribute contributed code and compiled plug-ins. Project code is released under the [MIT License](../LICENSE). This is an independent community integration.
 
 3. **检查提交内容 · Inspect the staging area**  
    使用以下命令在新仓库中预览文件。检查仓库根目录、当前分支和暂存清单。重点排查个人目录、令牌、公司图纸、真实模型、日志和 Siemens SDK 文件。  

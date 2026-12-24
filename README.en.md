@@ -1,5 +1,11 @@
 # NX MCP | Model in Siemens NX from an MCP client
 
+[![Release](https://img.shields.io/github/v/release/wu1121740503-cmyk/nx-mcp-native)](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)
+![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)
+![MCP tools](https://img.shields.io/badge/MCP%20tools-130-8A2BE2)
+
 [简体中文](README.md) · [Port to another NX release](docs/VERSIONS.en.md) · [Tool index](docs/TOOLS.md) · [Examples](docs/EXAMPLES.en.md) · [Test results](docs/VALIDATION.md)
 
 Connect a desktop MCP client to a local Windows NX session. Inspect the work part, create geometry from dimensions, and use NX to check the result. A Python server speaks JSON-RPC over stdio. A native startup DLL processes requests on the NX UI thread through a per-user file queue.
@@ -9,6 +15,12 @@ Connect a desktop MCP client to a local Windows NX session. Inspect the work par
 > Call nx_status and report the bridge type and work part. If connected, call nx_bodies and nx_features. Summarize the body types, counts, and features. Use read-only calls throughout.
 
 The [client guide](docs/CLIENTS.md) covers Codex, generic JSON and mcporter. The [sample sequence](examples/surface.json) creates four points and checks the resulting surface.
+
+## Quick start
+
+1. Download the `nx-mcp-native-2.0.0-bin-<version>.zip` matching your NX file version from [Releases](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases), verify it against the attached SHA-256 sums, and extract it to a writable folder such as `C:\NX-MCP`.
+2. Open PowerShell in the folder containing README.md and run `.\scripts\stage.ps1 -NxBase "<NX root>"`. Copy the files generated under `stage\<version>` following the [installation table](#install-or-upgrade).
+3. Merge the `mcpServers.nx` entry from the generated `mcp.local.json` into your client configuration. Start NX, verify the connection with the read-only prompt above, then follow the [first surface example](docs/EXAMPLES.en.md).
 
 ## Choose a build
 
@@ -81,4 +93,8 @@ MCP client → nx_mcp_server.py → nx_bridge_client.py → %LOCALAPPDATA%\nx-mc
 - For `NX_BRIDGE_NOT_RUNNING`, check `%LOCALAPPDATA%\nx-mcp\bridge-native.log` and the startup DLL. When process tools fail, verify the NxAnalyze and NxProcessTools pair and all five JSON definitions.
 - To roll back, exit both processes and restore the previous startup DLL, runtime and client configuration together. Confirm `nx_status`. When switching versions, switch the full DLL set because the user directory is shared.
 - This independent integration requires an installed, licensed copy of NX and suitable module entitlements. Obtain SDKs, templates and vendor documentation through your own installation. [Distribution and rights](docs/SHARING.md)
+
+## License
+
+Project code is released under the [MIT License](LICENSE). This is an independent community integration, not affiliated with Siemens; users must provide their own licensed NX installation. Contributions via [issues](https://github.com/wu1121740503-cmyk/nx-mcp-native/issues) and [pull requests](https://github.com/wu1121740503-cmyk/nx-mcp-native/pulls) are welcome — see the [contributing guide](CONTRIBUTING.md).
 

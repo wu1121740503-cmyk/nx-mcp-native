@@ -1,5 +1,11 @@
 # NX MCP | 用自然语言操作 Siemens NX
 
+[![Release](https://img.shields.io/github/v/release/wu1121740503-cmyk/nx-mcp-native)](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)
+![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)
+![MCP tools](https://img.shields.io/badge/MCP%20tools-130-8A2BE2)
+
 [English](README.en.md) · [跨版本适配](docs/VERSIONS.zh-CN.md) · [工具索引](docs/TOOLS.md) · [示例](docs/EXAMPLES.zh-CN.md) · [验证记录](docs/VALIDATION.md)
 
 Windows x64 · MCP stdio · 130 tools · [English installation and NX version guide](README.en.md)
@@ -11,6 +17,12 @@ Windows x64 · MCP stdio · 130 tools · [English installation and NX version gu
 > 调用 nx_status，告诉我桥类型和当前工作部件。连接成功后，用 nx_bodies 列出实体和片体，再用 nx_features 列出特征。只读取模型，最后汇报体的数量和类型。
 
 [客户端配置指南](docs/CLIENTS.md)提供 Codex、通用 JSON 和 mcporter 的接入方法。第一次使用可以按[请求样例](examples/surface.json)依次创建四个点并检查生成的曲面。
+
+## 快速开始
+
+1. 从 [Releases](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases) 下载与本机 NX 文件版本一致的 `nx-mcp-native-2.0.0-bin-<版本>.zip`，用附件中的 SHA-256 校验和核对后解压到可写目录（如 `C:\NX-MCP`）
+2. 在包含 README 的目录打开 PowerShell，执行 `.\scripts\stage.ps1 -NxBase "<NX 安装根目录>"`，把 `stage\<版本>` 生成的文件按[安装表格](#安装与升级)复制到位
+3. 把生成的 `mcp.local.json` 中 `mcpServers.nx` 合并进客户端配置；启动 NX 后先用上方只读请求验证连接，再按[示例](docs/EXAMPLES.zh-CN.md)建第一张曲面
 
 ## 选择版本
 
@@ -83,4 +95,8 @@ MCP client → nx_mcp_server.py → nx_bridge_client.py → %LOCALAPPDATA%\nx-mc
 - 常见的 `NX_BRIDGE_NOT_RUNNING` 可从 `%LOCALAPPDATA%\nx-mcp\bridge-native.log` 检查启动记录。若只有新工具失败，检查 `NxAnalyze.dll`、`NxProcessTools.dll` 和 `src\native` 下五份 JSON 是否来自同一构建。
 - 升级时先对旧目录做完整备份。回退时退出 NX 和 MCP，成套恢复原启动桥、运行目录与客户端设置，再用 `nx_status` 验证。多版 NX 共用同一用户目录，切换时需要成套切换动态库。
 - 这是独立集成项目。目标机须具备相应 NX 安装与功能许可。仓库提供项目代码和分享说明，Siemens SDK、模板和参考手册由使用者从自己的安装环境获取。[发布与权限说明](docs/SHARING.md)
+
+## 许可证
+
+项目代码以 [MIT License](LICENSE) 发布。这是独立的社区集成项目，与 Siemens 无关联；使用者需自行具备 NX 安装与相应功能许可。欢迎通过 [Issue](https://github.com/wu1121740503-cmyk/nx-mcp-native/issues) 和 [PR](https://github.com/wu1121740503-cmyk/nx-mcp-native/pulls) 参与，流程见[贡献指南](CONTRIBUTING.md)。
 

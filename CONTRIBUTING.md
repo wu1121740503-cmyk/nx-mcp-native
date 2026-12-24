@@ -1,0 +1,53 @@
+# 贡献指南 · Contributing
+
+## 中文
+
+### 准备环境
+
+- Windows x64，可正常启动且具备相关模块许可的 Siemens NX 安装
+- Visual Studio（x64 MSVC 工具链与 Windows SDK）、Python 3.10+
+- SDK、模板和参考手册从自己的 NX 安装获取；这些文件不进入仓库
+
+### 开发流程
+
+1. Fork 并克隆仓库，按[版本适配指南](docs/VERSIONS.zh-CN.md)用目标 SDK 编译四个 DLL：`.\scripts\build.ps1 -NxBase $nx`
+2. 变更某个工具时，同步更新四处：C++ 处理函数（`Process*.cpp`）、`02_MCP_Server/src/native` 下对应的 JSON 定义、Python 服务分发、双语工具索引
+3. 本地自检：
+
+   ```powershell
+   python -B .\scripts\catalog.py
+   python -B .\scripts\check_mcp.py
+   ```
+
+4. 用合成测试件做独立几何回归（`scripts/surface_test.py`）和桌面 MCP 会话冒烟测试；不要使用真实生产模型
+5. 提交前检查暂存清单：不含个人路径、令牌、日志、`.prt` 测试件和 Siemens SDK 文件
+
+### 问题与兼容性反馈
+
+使用仓库的 nx-compatibility Issue 模板，注明 NX 文件版本（ugraf.exe 文件版本）、客户端与复现步骤。
+
+## English
+
+### Prerequisites
+
+- Windows x64 with a working, licensed Siemens NX installation and the module entitlements you target
+- Visual Studio (x64 MSVC toolchain and Windows SDK), Python 3.10+
+- Obtain SDKs, templates and vendor documentation from your own installation; they never enter this repository
+
+### Workflow
+
+1. Fork and clone, then build the four DLLs against your target SDK as described in the [version guide](docs/VERSIONS.en.md): `.\scripts\build.ps1 -NxBase $nx`
+2. When changing a tool, update all four places: the C++ handler (`Process*.cpp`), the matching JSON definition under `02_MCP_Server/src/native`, the Python server dispatch, and the bilingual tool catalog
+3. Run the local checks:
+
+   ```powershell
+   python -B .\scripts\catalog.py
+   python -B .\scripts\check_mcp.py
+   ```
+
+4. Exercise the isolated geometry regression (`scripts/surface_test.py`) and a desktop MCP smoke session with synthetic test parts; never use production models
+5. Before committing, review the staged list: no personal paths, tokens, logs, `.prt` test parts or Siemens SDK files
+
+### Issues and compatibility reports
+
+Use the nx-compatibility issue template and include the NX file version (ugraf.exe file version), the client and the reproduction steps.
