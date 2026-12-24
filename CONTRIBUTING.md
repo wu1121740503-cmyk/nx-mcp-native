@@ -24,7 +24,7 @@
 
 ### 问题与兼容性反馈
 
-使用仓库的 nx-compatibility Issue 模板，注明 NX 文件版本（ugraf.exe 文件版本）、客户端与复现步骤。
+使用仓库的 nx-compatibility Issue 模板，注明 NX 文件版本（ugraf.exe 文件版本）、客户端与复现步骤。参与讨论请遵守[行为准则](CODE_OF_CONDUCT.md)。
 
 ## English
 
@@ -50,4 +50,4 @@
 
 ### Issues and compatibility reports
 
-Use the nx-compatibility issue template and include the NX file version (ugraf.exe file version), the client and the reproduction steps.
+Use the nx-compatibility issue template and include the NX file version (ugraf.exe file version), the client and the reproduction steps. Please follow the [code of conduct](CODE_OF_CONDUCT.md).

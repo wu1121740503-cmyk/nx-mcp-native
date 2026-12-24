@@ -6,7 +6,7 @@
 ![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)
 ![MCP tools](https://img.shields.io/badge/MCP%20tools-130-8A2BE2)
 
-[English](README.en.md) · [跨版本适配](docs/VERSIONS.zh-CN.md) · [工具索引](docs/TOOLS.md) · [示例](docs/EXAMPLES.zh-CN.md) · [验证记录](docs/VALIDATION.md)
+[English](README.en.md) · [跨版本适配](docs/VERSIONS.zh-CN.md) · [工具索引](docs/TOOLS.md) · [示例](docs/EXAMPLES.zh-CN.md) · [验证记录](docs/VALIDATION.md) · [愿景与路线图](docs/ROADMAP.zh-CN.md)
 
 Windows x64 · MCP stdio · 130 tools · [English installation and NX version guide](README.en.md)
 
@@ -87,6 +87,12 @@ MCP client → nx_mcp_server.py → nx_bridge_client.py → %LOCALAPPDATA%\nx-mc
                                                 └─ NxAnalyze.dll → NxProcessTools.dll
 ```
 
+<p align="center">
+  <img src="docs/images/nx-mcp-architecture.jpg" width="520" alt="NX MCP 架构图：进程外 MCP 客户端与 Python 服务经文件队列连接 NX 主进程内的启动桥，业务 DLL 动态加载、SEH 保护、FreeLibrary 热释放">
+</p>
+
+架构图：进程外的 MCP 客户端与 Python 服务通过每用户文件队列连接 NX 主进程内的启动桥；业务 DLL 动态加载（LoadLibrary）并在调用后释放（FreeLibrary），覆盖新版 DLL 无需重启 NX。图中工具数为旧桌面快照的 96，当前登记 130。
+
 `tools/list` 可在 NX 关闭时运行。`nx_locations` 读取 Python 端的路径缓存。`nx_status` 会实际往返 NX，成功时返回 `connected=1` 和 `bridge=cpp_native`。建模命令以当前 NX 工作部件为目标。参数里的 tag 随会话变化，重新打开部件后请重新查询。
 
 ## 使用边界与回退
@@ -95,6 +101,10 @@ MCP client → nx_mcp_server.py → nx_bridge_client.py → %LOCALAPPDATA%\nx-mc
 - 常见的 `NX_BRIDGE_NOT_RUNNING` 可从 `%LOCALAPPDATA%\nx-mcp\bridge-native.log` 检查启动记录。若只有新工具失败，检查 `NxAnalyze.dll`、`NxProcessTools.dll` 和 `src\native` 下五份 JSON 是否来自同一构建。
 - 升级时先对旧目录做完整备份。回退时退出 NX 和 MCP，成套恢复原启动桥、运行目录与客户端设置，再用 `nx_status` 验证。多版 NX 共用同一用户目录，切换时需要成套切换动态库。
 - 这是独立集成项目。目标机须具备相应 NX 安装与功能许可。仓库提供项目代码和分享说明，Siemens SDK、模板和参考手册由使用者从自己的安装环境获取。[发布与权限说明](docs/SHARING.md)
+
+## 愿景
+
+我们判断：AI Agent 控制 CAD 软件时，效率提升的关键仍是外挂工具——但外挂工具将由 AI 在提示词指导下自行开发、部署与测试，成为 Agent 的 skill。本项目的动态加载架构（业务 DLL 热替换、免重启）、SEH 故障隔离和可扩展工具注册表，正是为这个方向准备的。见[愿景与路线图](docs/ROADMAP.zh-CN.md)。
 
 ## 许可证
 

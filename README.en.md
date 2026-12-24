@@ -6,7 +6,7 @@
 ![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)
 ![MCP tools](https://img.shields.io/badge/MCP%20tools-130-8A2BE2)
 
-[简体中文](README.md) · [Port to another NX release](docs/VERSIONS.en.md) · [Tool index](docs/TOOLS.md) · [Examples](docs/EXAMPLES.en.md) · [Test results](docs/VALIDATION.md)
+[简体中文](README.md) · [Port to another NX release](docs/VERSIONS.en.md) · [Tool index](docs/TOOLS.md) · [Examples](docs/EXAMPLES.en.md) · [Test results](docs/VALIDATION.md) · [Vision and roadmap](docs/ROADMAP.en.md)
 
 Connect a desktop MCP client to a local Windows NX session. Inspect the work part, create geometry from dimensions, and use NX to check the result. A Python server speaks JSON-RPC over stdio. A native startup DLL processes requests on the NX UI thread through a per-user file queue.
 
@@ -85,6 +85,12 @@ MCP client → nx_mcp_server.py → nx_bridge_client.py → %LOCALAPPDATA%\nx-mc
                                                 └─ NxAnalyze.dll → NxProcessTools.dll
 ```
 
+<p align="center">
+  <img src="docs/images/nx-mcp-architecture.jpg" width="520" alt="NX MCP architecture: an out-of-process MCP client and Python server connect through a per-user file queue to the startup bridge inside the NX process, with dynamically loaded business DLLs, SEH protection and FreeLibrary hot release.">
+</p>
+
+Architecture diagram: the out-of-process MCP client and Python server reach the in-process startup bridge through a per-user file queue; business DLLs load dynamically (LoadLibrary) and release after the call (FreeLibrary), so a rebuilt DLL replaces the old one without restarting NX. The tool count shown is the earlier 96-tool desktop snapshot; the registry now lists 130.
+
 `tools/list` works offline. `nx_locations` exposes the server's path cache. A successful `nx_status` round trip returns `connected=1` and `bridge=cpp_native`. Resolve tags again after reopening a part.
 
 ## Operating notes
@@ -93,6 +99,10 @@ MCP client → nx_mcp_server.py → nx_bridge_client.py → %LOCALAPPDATA%\nx-mc
 - For `NX_BRIDGE_NOT_RUNNING`, check `%LOCALAPPDATA%\nx-mcp\bridge-native.log` and the startup DLL. When process tools fail, verify the NxAnalyze and NxProcessTools pair and all five JSON definitions.
 - To roll back, exit both processes and restore the previous startup DLL, runtime and client configuration together. Confirm `nx_status`. When switching versions, switch the full DLL set because the user directory is shared.
 - This independent integration requires an installed, licensed copy of NX and suitable module entitlements. Obtain SDKs, templates and vendor documentation through your own installation. [Distribution and rights](docs/SHARING.md)
+
+## Vision
+
+Our thesis: when AI agents drive CAD software, the efficiency gains still come from plugin tools — but those plugins will be developed, deployed and tested by the AI itself under our prompts, becoming the agent's skills. The hot-swappable business-DLL architecture, SEH fault isolation and the extensible tool registry in this project exist precisely for that direction. See the [vision and roadmap](docs/ROADMAP.en.md).
 
 ## License
 

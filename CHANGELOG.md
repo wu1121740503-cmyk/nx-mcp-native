@@ -1,3 +1,8 @@
+# 未发布 · Unreleased
+
+- 新增愿景与路线图（`docs/ROADMAP.zh-CN.md` / `docs/ROADMAP.en.md`），双语 README 嵌入架构图（`docs/images/nx-mcp-architecture.jpg`）· Added the bilingual vision and roadmap docs; embedded the architecture diagram in both READMEs
+- 补充 MIT LICENSE、贡献指南、安全策略与行为准则，README 增加徽章与快速开始 · Added the MIT license, contributing guide, security policy, code of conduct, plus README badges and quick start
+
 # 2026-12-24 · NX MCP 2.0.0
 
 [中文指南](README.md) · [English guide](README.en.md) · [测试记录 / Tests](docs/VALIDATION.md)
