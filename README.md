@@ -85,37 +85,22 @@ python -B .\scripts\check_mcp.py --server "$env:LOCALAPPDATA\nx-mcp\nx_mcp_serve
 | `docs/` | 中英文适配教程、示例、工具索引、验证结果与发布说明 |
 
 ```mermaid
-flowchart TB
-    subgraph OUT["进程外 · Out of process"]
-        C["MCP 客户端<br>支持 MCP 的 AI 客户端 · JSON-RPC 2.0"]
-        S["nx_mcp_server.py<br>155 个工具注册表 · 路径缓存"]
-        Q[("每用户文件队列<br>LOCALAPPDATA 下的 nx-mcp/queue<br>命令与结果按 ID 配对")]
-        C -->|"工具调用请求"| S
-        S -->|"请求序列化为命令文件"| Q
-        Q -->|"标准化结果返回"| S
+flowchart LR
+    subgraph OUT["进程外"]
+        C["MCP 客户端<br>JSON-RPC 2.0"] -->|"工具调用"| S["nx_mcp_server.py<br>155 个工具注册表"]
+        S -->|"命令文件"| Q[("每用户文件队列<br>命令/结果按 ID 配对")]
     end
-    subgraph IN["NX 主进程 · NX session"]
-        B["NxMcpBridge.dll<br>UGII startup 目录，随 NX 启动，主线程定时扫描"]
-        P["解析命令<br>确定目标 DLL 与导出函数"]
-        L["LoadLibrary<br>动态加载业务 DLL"]
-        H["SEH 保护壳<br>__try / __except 拦截 0xC0000005"]
-        Z["业务层<br>NxStep.dll · NxAnalyze.dll<br>NxProcessTools.dll · NxUnfoldBtn.dll"]
-        U["进程内调用 UFUN / NXOpen<br>部件与几何数据"]
-        W["写回结果文件"]
-        F["FreeLibrary 释放句柄<br>DLL 可直接覆盖，无需重启 NX"]
-        B --> P --> L --> H --> Z --> U
-        Z --> W --> F
-        F -.->|"更新后下次调用重新加载"| L
+    subgraph IN["NX 主进程"]
+        B["NxMcpBridge.dll<br>startup 随 NX 启动 · 主线程扫描"] --> P["解析命令 + LoadLibrary<br>动态加载业务 DLL"]
+        P --> H["SEH 保护壳<br>拦截 0xC0000005"]
+        H --> Z["业务层：NxStep · NxAnalyze<br>NxProcessTools · NxUnfoldBtn"]
+        Z --> U["进程内 UFUN / NXOpen"]
+        U --> W["写回结果 + FreeLibrary<br>DLL 可覆盖 · 免重启"]
+        W -.->|"下次调用重载新版"| P
     end
     Q -->|"主线程定时扫描"| B
-    W ==>|"读取执行结果"| Q
+    W ==>|"执行结果"| Q
 ```
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/wu1121740503-cmyk/nx-mcp-native/main/docs/images/nx-mcp-architecture.jpg" width="520" alt="NX MCP 架构图：进程外 MCP 客户端与 Python 服务经文件队列连接 NX 主进程内的启动桥，业务 DLL 动态加载、SEH 保护、FreeLibrary 热释放">
-</p>
-
-原始架构图：进程外的 MCP 客户端与 Python 服务通过每用户文件队列连接 NX 主进程内的启动桥；业务 DLL 动态加载（LoadLibrary）并在调用后释放（FreeLibrary），覆盖新版 DLL 无需重启 NX。图中工具数为早期快照的 96，当前登记 155 个规范工具。
 
 `tools/list` 可在 NX 关闭时运行。`nx_locations` 读取 Python 端的路径缓存。所有工具使用 `{ok,data,meta,error}` 返回；`nx_status` 会实际往返 NX，成功时 `ok=true`，且 `data.connected=true`、`data.bridge="cpp_native"`。建模命令以当前 NX 工作部件为目标。参数里的 tag 随会话变化，重新打开部件后请重新查询。
 
