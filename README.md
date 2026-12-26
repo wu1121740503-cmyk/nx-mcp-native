@@ -1,9 +1,9 @@
 # NX MCP | 用自然语言操作 Siemens NX
 [![Release](https://img.shields.io/github/v/release/wu1121740503-cmyk/nx-mcp-native)](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)
-![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)
-![MCP tools](https://img.shields.io/badge/MCP%20tools-155-8A2BE2)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)](#安装与升级)
+[![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)](docs/VERSIONS.zh-CN.md)
+[![MCP tools](https://img.shields.io/badge/MCP%20tools-155-8A2BE2)](docs/TOOLS.md)
 
 > **GitHub 公开版说明：** 随包检索库仅含项目文档与 FAQ。NXOpen/UF 签名须在本机导入参考资料；现场 `nx_unfold` 另需测厚模块。先阅读[公开发行与依赖说明](docs/PUBLIC_DISTRIBUTION.zh-CN.md)。[中文发布说明](RELEASE_NOTES_v2.3.0.md) · [English release notes](RELEASE_NOTES_v2.3.0.en.md)。
 

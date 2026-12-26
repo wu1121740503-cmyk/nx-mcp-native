@@ -1,9 +1,9 @@
 # NX MCP | Model in Siemens NX from an MCP client
 [![Release](https://img.shields.io/github/v/release/wu1121740503-cmyk/nx-mcp-native)](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)
-![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)
-![MCP tools](https://img.shields.io/badge/MCP%20tools-155-8A2BE2)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)](#install-or-upgrade)
+[![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)](docs/VERSIONS.en.md)
+[![MCP tools](https://img.shields.io/badge/MCP%20tools-155-8A2BE2)](docs/TOOLS.md)
 
 > **Public distribution:** the bundled search index contains project patterns only. Import local references for NXOpen/UF signatures. The field `nx_unfold` tool also needs a site thickness-measurement module. Read [distribution and dependency notes](docs/PUBLIC_DISTRIBUTION.en.md). [Release notes](RELEASE_NOTES_v2.3.0.en.md) · [中文发布说明](RELEASE_NOTES_v2.3.0.md).
 
