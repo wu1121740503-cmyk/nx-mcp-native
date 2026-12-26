@@ -12,19 +12,20 @@ The NX MCP architecture is designed for exactly this direction.
 
 | Architectural element | What it means for AI-authored plugins |
 |---|---|
-| Five JSON tool definitions + ProcessTools dispatch | The tool registry is an extensible skill list: a new handler plus a JSON definition is a new skill |
+| Six JSON tool definitions + ProcessTools dispatch | The tool registry is an extensible skill list: a new handler plus a JSON definition is a new skill |
 | LoadLibrary / FreeLibrary dynamic business DLLs | An AI can compile a new DLL over the old one without restarting NX; the next call loads the new version |
 | SEH guard (`__try`/`__except` intercepting 0xC0000005) | Crashes in AI-generated code cannot take down the NX process, allowing fast iterate-and-retry loops |
-| `scripts/surface_test.py` + `scripts/check_mcp.py` | Regression and acceptance tests the AI can run itself, closing the develop → deploy → self-test loop |
+| User JSON/Python extensions with 2-second hot reload (since 2.3.0) | Lightweight AI-generated tools go live without compilation, still gated by controlled-execution confirmation and auditing |
+| `scripts/surface_test.py`, `scripts/check_mcp.py` and friends | Regression and acceptance tests the AI can run itself, closing the develop → deploy → self-test loop |
 | Per-user file-queue IPC | No network service, no GUI freeze risk, minimal deployment surface — well suited to automation |
 
 ## Roadmap
 
-### Done (v2.0.0)
+### Done
 
-- 130 registered tools, 34 process tools with five JSON definitions
-- Compilation, export checks and isolated geometry regression on both the 2512.1700 and 2612.1700 SDKs
-- Bilingual install / porting / validation docs, staging scripts and client configuration examples
+- **v2.0.0**: 130 registered tools, 34 process tools with JSON definitions; compilation, export checks and isolated geometry regression on both the 2512.1700 and 2612.1700 SDKs; bilingual install / porting / validation docs, staging scripts and client configuration examples
+- **v2.1.0–v2.2.0**: journal-manager tools, controlled code execution (prepare/execute confirmation, permissions, auditing, UndoMark), API search tools with a SQLite FTS5 index
+- **v2.3.0**: 155 canonical tools (annotations, outputSchema, parameter help); seven read-only nx_query families; nx_batch/nx_undo/nx_job/nx_doctor transactions and job management; unlimited user JSON/Python extensions with 2-second hot reload; selected-edge Builder feature families; the official unfold entry point; Chinese skill configuration packages for four client families under `mcp_agent_config/`
 
 ### Near term
 
@@ -34,7 +35,7 @@ The NX MCP architecture is designed for exactly this direction.
 
 ### Exploration
 
-- AI generates new `Process*` business modules and JSON definitions under prompt guidance, hot-loads them, self-tests, and registers them as new skills
+- User JSON/Python hot-reload extensions have landed; the next step is AI generating new native `Process*` business modules and JSON definitions under prompt guidance, hot-loading them, self-testing and registering them as new skills
 - Automated acceptance with synthetic test parts, where the AI records failures and iterates on its own
 - Grouped skills for product and process design: modeling → inspection → forming → drafting
 

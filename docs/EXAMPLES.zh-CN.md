@@ -41,7 +41,7 @@
 
 ## 客户端消息与自动化
 
-[示例 JSON](../examples/surface.json) 保存按顺序调用的参数。使用前对照 `nx_status` 确认测试件。逐条调用并检查 `isError`。自写 stdio 客户端应先发送 `initialize`，再发送 `notifications/initialized`，然后请求 `tools/list` 和 `tools/call`。每个请求用单行 JSON，通知只发送一次。消息样例见 [stdio 检查程序](../scripts/check_mcp.py)。
+[示例 JSON](../examples/surface.json) 保存按顺序调用的参数。使用前对照 `nx_status` 确认测试件。逐条调用并检查 MCP `isError` 和结构化封装的 `ok`；从 `data` 读取模型结果，失败先读 `error.hint`。自写 stdio 客户端应先发送 `initialize`，读取建模 `instructions`，再发送 `notifications/initialized`，然后请求 `tools/list` 和 `tools/call`。每个请求用单行 JSON，通知只发送一次。消息样例见 [stdio 检查程序](../scripts/check_mcp.py)。
 
 ## 工艺件检查提示词
 

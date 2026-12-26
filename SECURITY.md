@@ -4,7 +4,7 @@
 
 ### 范围
 
-NX MCP 在本机运行：Python stdio 服务通过每用户文件队列与 NX 启动桥通信。桥可以修改、保存和关闭零件；`nx_run_journal` 会执行本地代码。请只接入可信的 MCP 客户端，只运行经过审查的脚本，首次连接可仅启用状态与检查类调用。
+NX MCP 在本机运行：Python stdio 服务通过每用户文件队列与 NX 启动桥通信。桥可以修改、保存和关闭零件；`nx_run_journal`、`nx_journal_execute` 与用户 JSON/Python 扩展会执行本地代码，2.3.0 起均进入受控执行计划确认（readonly/write/save 权限、审计与 UndoMark）。请只接入可信的 MCP 客户端，只运行经过审查的脚本，首次连接可仅启用状态与检查类调用。
 
 ### 报告漏洞
 
@@ -14,7 +14,7 @@ NX MCP 在本机运行：Python stdio 服务通过每用户文件队列与 NX �
 
 ### Scope
 
-NX MCP runs locally: a Python stdio server talks to an NX startup bridge through a per-user file queue. The bridge can modify, save and close parts, and `nx_run_journal` executes local code. Connect only trusted MCP clients, run reviewed scripts only, and keep first sessions to status and inspection calls.
+NX MCP runs locally: a Python stdio server talks to an NX startup bridge through a per-user file queue. The bridge can modify, save and close parts; `nx_run_journal`, `nx_journal_execute` and user JSON/Python extensions execute local code, and since 2.3.0 all of them pass through the controlled execution confirmation (readonly/write/save permissions, auditing and UndoMark). Connect only trusted MCP clients, run reviewed scripts only, and keep first sessions to status and inspection calls.
 
 ### Reporting a vulnerability
 

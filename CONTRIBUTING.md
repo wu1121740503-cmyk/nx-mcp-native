@@ -10,12 +10,16 @@
 
 ### 开发流程
 
-1. Fork 并克隆仓库，按[版本适配指南](docs/VERSIONS.zh-CN.md)用目标 SDK 编译四个 DLL：`.\scripts\build.ps1 -NxBase $nx`
-2. 变更某个工具时，同步更新四处：C++ 处理函数（`Process*.cpp`）、`02_MCP_Server/src/native` 下对应的 JSON 定义、Python 服务分发、双语工具索引
+1. Fork 并克隆仓库，按[版本适配指南](docs/VERSIONS.zh-CN.md)用目标 SDK 编译 DLL：`.\scripts\build.ps1 -NxBase $nx`；从源码跑检索类工具前先执行 `python -B .\scripts\build_api_index.py --patterns-only` 生成项目模式库
+2. 变更某个工具时，同步更新多处：C++ 处理函数（`Process*.cpp`）、`02_MCP_Server/src/native` 下对应的 JSON 定义（现为六份）、Python 服务分发、双语工具索引与 `mcp_agent_config` 配置包
 3. 本地自检：
 
    ```powershell
    python -B .\scripts\catalog.py
+   python -B .\scripts\check_runtime.py
+   python -B .\scripts\check_queries.py
+   python -B .\scripts\check_execution.py
+   python -B .\scripts\check_journal.py
    python -B .\scripts\check_mcp.py
    ```
 
@@ -36,12 +40,16 @@
 
 ### Workflow
 
-1. Fork and clone, then build the four DLLs against your target SDK as described in the [version guide](docs/VERSIONS.en.md): `.\scripts\build.ps1 -NxBase $nx`
-2. When changing a tool, update all four places: the C++ handler (`Process*.cpp`), the matching JSON definition under `02_MCP_Server/src/native`, the Python server dispatch, and the bilingual tool catalog
+1. Fork and clone, then build the DLLs against your target SDK as described in the [version guide](docs/VERSIONS.en.md): `.\scripts\build.ps1 -NxBase $nx`; run `python -B .\scripts\build_api_index.py --patterns-only` first when running search tools from source
+2. When changing a tool, update every related place: the C++ handler (`Process*.cpp`), the matching JSON definition under `02_MCP_Server/src/native` (six files), the Python server dispatch, the bilingual tool catalog and the `mcp_agent_config` packages
 3. Run the local checks:
 
    ```powershell
    python -B .\scripts\catalog.py
+   python -B .\scripts\check_runtime.py
+   python -B .\scripts\check_queries.py
+   python -B .\scripts\check_execution.py
+   python -B .\scripts\check_journal.py
    python -B .\scripts\check_mcp.py
    ```
 

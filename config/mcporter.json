@@ -1,13 +1,14 @@
 {
   "mcpServers": {
     "nx": {
-      "command": "C:/Python314/python.exe",
+      "command": "C:\\Python314\\python.exe",
       "args": [
         "-B",
-        "C:/Users/YOUR_USER/AppData/Local/nx-mcp/nx_mcp_server.py"
+        "C:\\Users\\YOUR_USER\\AppData\\Local\\nx-mcp\\nx_mcp_server.py"
       ],
+      "description": "NX 2512 native bridge MCP",
       "env": {
-        "NX_MCP_NX_BASE": "C:/Program Files/Siemens/DesigncenterNX2512"
+        "NX_MCP_NX_BASE": "D:\\Program Files\\Siemens\\DesigncenterNX2512"
       }
     }
   }

@@ -1,15 +1,625 @@
 [
-  {"name":"nx_boolean_unite","description":"Unite one solid target with one or more solid tools. Inputs are retained only when requested.","handler":"ProcessBooleanUnite","inputSchema":{"type":"object","required":["target","tools"],"properties":{"target":{"type":"string"},"tools":{"type":"string"},"retain_target":{"type":"boolean","default":false},"retain_tools":{"type":"boolean","default":false},"tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_boolean_subtract","description":"Subtract one or more solid tools from one solid target.","handler":"ProcessBooleanSubtract","inputSchema":{"type":"object","required":["target","tools"],"properties":{"target":{"type":"string"},"tools":{"type":"string"},"retain_target":{"type":"boolean","default":false},"retain_tools":{"type":"boolean","default":false},"tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_boolean_intersect","description":"Create the intersection of one solid target and one or more solid tools.","handler":"ProcessBooleanIntersect","inputSchema":{"type":"object","required":["target","tools"],"properties":{"target":{"type":"string"},"tools":{"type":"string"},"retain_target":{"type":"boolean","default":false},"retain_tools":{"type":"boolean","default":false},"tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_split_body","description":"Split one or more solid bodies with a sheet body or a constructed plane and return all resulting bodies.","handler":"ProcessSplitBody","inputSchema":{"type":"object","required":["targets"],"properties":{"targets":{"type":"string","description":"待分割实体或单体特征tag，逗号分隔"},"tools":{"type":"string","description":"单个片体或平面工具tag"},"plane_origin":{"type":"string","description":"x,y,z，与plane_normal一起使用"},"plane_normal":{"type":"string","description":"x,y,z非零向量，与plane_origin一起使用"},"retain_tool":{"type":"boolean","default":false},"name":{"type":"string"}}}},
-  {"name":"nx_trim_body_ex","description":"Trim solid or sheet targets using selected faces/datums or a constructed plane.","handler":"ProcessTrimBody","inputSchema":{"type":"object","required":["targets"],"properties":{"targets":{"type":"string"},"tools":{"type":"string"},"plane_origin":{"type":"string","description":"x,y,z"},"plane_normal":{"type":"string","description":"x,y,z nonzero"},"reverse":{"type":"boolean","default":false},"tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_trim_sheet_ex","description":"Project boundary objects onto one sheet body and keep or discard a region.","handler":"ProcessTrimSheet","inputSchema":{"type":"object","required":["sheet","boundaries","region_point"],"properties":{"sheet":{"type":"string"},"boundaries":{"type":"string"},"region_point":{"type":"string","description":"x,y,z on desired region"},"projection":{"type":"string","enum":["face_normal","curve_normal","vector"],"default":"face_normal"},"direction":{"type":"string","description":"x,y,z, required for vector"},"keep_region":{"type":"boolean","default":true},"copy_original":{"type":"boolean","default":false},"extend_boundary":{"type":"boolean","default":true},"allow_target_edges":{"type":"boolean","default":false},"imprint_both_sides":{"type":"boolean","default":true},"exact_geometry":{"type":"boolean","default":true},"tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_trim_extend_ex","description":"Trim or extend selected sheet edges/faces to selected tools or make a corner.","handler":"ProcessTrimExtend","inputSchema":{"type":"object","required":["targets","tools"],"properties":{"targets":{"type":"string"},"tools":{"type":"string"},"operation":{"type":"string","enum":["until","corner"],"default":"until"},"retain_arrow_side":{"type":"boolean","default":true},"reverse_target":{"type":"boolean","default":false},"reverse_tool":{"type":"boolean","default":false},"surface_shape":{"type":"string","enum":["curvature","tangent","mirror"],"default":"curvature"},"output":{"type":"string","enum":["original","new_face","new_sheet"],"default":"original"},"copy_original":{"type":"boolean","default":false},"combine":{"type":"boolean","default":true},"tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_extend_sheet_ex","description":"Extend sheet boundary edges by distance or to selected limiting faces/planes.","handler":"ProcessExtendSheet","inputSchema":{"type":"object","required":["edges"],"properties":{"edges":{"type":"string"},"limit":{"type":"string","enum":["distance","selected"],"default":"distance"},"distance":{"type":"number","exclusiveMinimum":0,"default":5},"limit_tools":{"type":"string"},"surface_shape":{"type":"string","enum":["curvature","tangent","mirror"],"default":"curvature"},"side_shape":{"type":"string","enum":["automatic","tangent","orthogonal"],"default":"automatic"},"output":{"type":"string","enum":["original","new_face","new_sheet"],"default":"original"},"copy_original":{"type":"boolean","default":false},"reverse":{"type":"boolean","default":false},"tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_sew_ex","description":"Sew sheet bodies with tolerance, solid or sheet preference and optional retention.","handler":"ProcessSew","inputSchema":{"type":"object","required":["targets","tools"],"properties":{"targets":{"type":"string"},"tools":{"type":"string"},"preference":{"type":"string","enum":["solid","sheet"],"default":"solid"},"retain_targets":{"type":"boolean","default":false},"retain_tools":{"type":"boolean","default":false},"multiple_sheets":{"type":"boolean","default":false},"optimize_faces":{"type":"boolean","default":false},"check_tangency":{"type":"boolean","default":false},"tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_four_point_surface","description":"按四个点创建四点片体曲面。points 按边界顺序传四个点对象名或 tag，需持有 Studio Freeform 许可。","handler":"ProcessFourPointSurface","inputSchema":{"type":"object","required":["points"],"properties":{"points":{"type":"string","description":"按边界顺序传4个点对象名或tag"},"name":{"type":"string"}}}},
-  {"name":"nx_styled_sweep","description":"样式扫掠兼容工具。NX UF 沿一条引导曲线以固定方向扫掠一条截面曲线，生成片体或实体。实体要求闭合截面，输出为 NX 扫掠特征。","handler":"ProcessStyledSweep","inputSchema":{"type":"object","required":["section","guide"],"properties":{"section":{"type":"string"},"guide":{"type":"string"},"orientation":{"type":"string","enum":["translate","keep_angle","make_normal","user_defined","arc_length"],"default":"keep_angle","description":"固定方向平移，arc_length 选择弧长对齐，其余兼容值使用参数对齐。"},"transition":{"type":"string","enum":["linear","cubic","blend"],"default":"blend","description":"单截面无截面间插值，保留此参数用于兼容。"},"body_preference":{"type":"string","enum":["sheet","solid"],"default":"sheet"},"tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_studio_surface","description":"艺术曲面，通过两条或更多截面曲线创建曲面，可选引导曲线和端部过渡控制。需持有 Studio Freeform 许可。","handler":"ProcessStudioSurface","inputSchema":{"type":"object","required":["sections"],"properties":{"sections":{"type":"string","description":"两条或更多截面曲线名或tag，逗号分隔"},"guides":{"type":"string","description":"可选引导曲线名或tag，逗号分隔"},"transition":{"type":"string","enum":["normal_to_end_sections","normal_to_all_sections","cubic","linear_and_blend","no_end_constraint"],"default":"normal_to_end_sections"},"position_tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}},
-  {"name":"nx_curve_mesh","description":"通过两组相交曲线创建网格曲面。primary 和 cross 各传至少两条曲线名或 tag。","handler":"ProcessCurveMesh","inputSchema":{"type":"object","required":["primary","cross"],"properties":{"primary":{"type":"string","description":"至少两条大致平行的主曲线，逗号分隔"},"cross":{"type":"string","description":"至少两条大致平行且与主曲线相交的交叉曲线，逗号分隔"},"construction":{"type":"string","enum":["normal","simple","spline_points"],"default":"normal"},"body_preference":{"type":"string","enum":["sheet","solid"],"default":"sheet"},"intersection_tolerance":{"type":"number","exclusiveMinimum":0,"default":0.01},"name":{"type":"string"}}}}
+  {
+    "name": "nx_boolean_unite",
+    "description": "Unite one solid target with one or more solid tools. Inputs are retained only when requested.",
+    "handler": "ProcessBooleanUnite",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "target",
+        "tools"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "retain_target": {
+          "type": "boolean",
+          "default": false
+        },
+        "retain_tools": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_boolean_subtract",
+    "description": "Subtract one or more solid tools from one solid target.",
+    "handler": "ProcessBooleanSubtract",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "target",
+        "tools"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "retain_target": {
+          "type": "boolean",
+          "default": false
+        },
+        "retain_tools": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_boolean_intersect",
+    "description": "Create the intersection of one solid target and one or more solid tools.",
+    "handler": "ProcessBooleanIntersect",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "target",
+        "tools"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "retain_target": {
+          "type": "boolean",
+          "default": false
+        },
+        "retain_tools": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_split_body",
+    "description": "Split one or more solid bodies with a sheet body or a constructed plane and return all resulting bodies.",
+    "handler": "ProcessSplitBody",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "targets"
+      ],
+      "properties": {
+        "targets": {
+          "type": "string",
+          "description": "待分割实体或单体特征tag，逗号分隔"
+        },
+        "tools": {
+          "type": "string",
+          "description": "单个片体或平面工具tag"
+        },
+        "plane_origin": {
+          "type": "string",
+          "description": "x,y,z，与plane_normal一起使用"
+        },
+        "plane_normal": {
+          "type": "string",
+          "description": "x,y,z非零向量，与plane_origin一起使用"
+        },
+        "retain_tool": {
+          "type": "boolean",
+          "default": false
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_trim_body_ex",
+    "description": "Trim solid or sheet targets using selected faces/datums or a constructed plane.",
+    "handler": "ProcessTrimBody",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "targets"
+      ],
+      "properties": {
+        "targets": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "plane_origin": {
+          "type": "string",
+          "description": "x,y,z"
+        },
+        "plane_normal": {
+          "type": "string",
+          "description": "x,y,z nonzero"
+        },
+        "reverse": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_trim_sheet_ex",
+    "description": "Project boundary objects onto one sheet body and keep or discard a region.",
+    "handler": "ProcessTrimSheet",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sheet",
+        "boundaries",
+        "region_point"
+      ],
+      "properties": {
+        "sheet": {
+          "type": "string"
+        },
+        "boundaries": {
+          "type": "string"
+        },
+        "region_point": {
+          "type": "string",
+          "description": "x,y,z on desired region"
+        },
+        "projection": {
+          "type": "string",
+          "enum": [
+            "face_normal",
+            "curve_normal",
+            "vector"
+          ],
+          "default": "face_normal"
+        },
+        "direction": {
+          "type": "string",
+          "description": "x,y,z, required for vector"
+        },
+        "keep_region": {
+          "type": "boolean",
+          "default": true
+        },
+        "copy_original": {
+          "type": "boolean",
+          "default": false
+        },
+        "extend_boundary": {
+          "type": "boolean",
+          "default": true
+        },
+        "allow_target_edges": {
+          "type": "boolean",
+          "default": false
+        },
+        "imprint_both_sides": {
+          "type": "boolean",
+          "default": true
+        },
+        "exact_geometry": {
+          "type": "boolean",
+          "default": true
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_trim_extend_ex",
+    "description": "Trim or extend selected sheet edges/faces to selected tools or make a corner.",
+    "handler": "ProcessTrimExtend",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "targets",
+        "tools"
+      ],
+      "properties": {
+        "targets": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "until",
+            "corner"
+          ],
+          "default": "until"
+        },
+        "retain_arrow_side": {
+          "type": "boolean",
+          "default": true
+        },
+        "reverse_target": {
+          "type": "boolean",
+          "default": false
+        },
+        "reverse_tool": {
+          "type": "boolean",
+          "default": false
+        },
+        "surface_shape": {
+          "type": "string",
+          "enum": [
+            "curvature",
+            "tangent",
+            "mirror"
+          ],
+          "default": "curvature"
+        },
+        "output": {
+          "type": "string",
+          "enum": [
+            "original",
+            "new_face",
+            "new_sheet"
+          ],
+          "default": "original"
+        },
+        "copy_original": {
+          "type": "boolean",
+          "default": false
+        },
+        "combine": {
+          "type": "boolean",
+          "default": true
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_extend_sheet_ex",
+    "description": "Extend sheet boundary edges by distance or to selected limiting faces/planes.",
+    "handler": "ProcessExtendSheet",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "edges"
+      ],
+      "properties": {
+        "edges": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "string",
+          "enum": [
+            "distance",
+            "selected"
+          ],
+          "default": "distance"
+        },
+        "distance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 5
+        },
+        "limit_tools": {
+          "type": "string"
+        },
+        "surface_shape": {
+          "type": "string",
+          "enum": [
+            "curvature",
+            "tangent",
+            "mirror"
+          ],
+          "default": "curvature"
+        },
+        "side_shape": {
+          "type": "string",
+          "enum": [
+            "automatic",
+            "tangent",
+            "orthogonal"
+          ],
+          "default": "automatic"
+        },
+        "output": {
+          "type": "string",
+          "enum": [
+            "original",
+            "new_face",
+            "new_sheet"
+          ],
+          "default": "original"
+        },
+        "copy_original": {
+          "type": "boolean",
+          "default": false
+        },
+        "reverse": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_sew_ex",
+    "description": "Sew sheet bodies with tolerance, solid or sheet preference and optional retention.",
+    "handler": "ProcessSew",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "targets",
+        "tools"
+      ],
+      "properties": {
+        "targets": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "string"
+        },
+        "preference": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "sheet"
+          ],
+          "default": "solid"
+        },
+        "retain_targets": {
+          "type": "boolean",
+          "default": false
+        },
+        "retain_tools": {
+          "type": "boolean",
+          "default": false
+        },
+        "multiple_sheets": {
+          "type": "boolean",
+          "default": false
+        },
+        "optimize_faces": {
+          "type": "boolean",
+          "default": false
+        },
+        "check_tangency": {
+          "type": "boolean",
+          "default": false
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_four_point_surface",
+    "description": "按四个点创建四点片体曲面。points 按边界顺序传四个点对象名或 tag，需持有 Studio Freeform 许可。",
+    "handler": "ProcessFourPointSurface",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "points"
+      ],
+      "properties": {
+        "points": {
+          "type": "string",
+          "description": "按边界顺序传4个点对象名或tag"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_styled_sweep",
+    "description": "样式扫掠兼容工具。NX UF 沿一条引导曲线以固定方向扫掠一条截面曲线，生成片体或实体。实体要求闭合截面，输出为 NX 扫掠特征。",
+    "handler": "ProcessStyledSweep",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "section",
+        "guide"
+      ],
+      "properties": {
+        "section": {
+          "type": "string"
+        },
+        "guide": {
+          "type": "string"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "translate",
+            "keep_angle",
+            "make_normal",
+            "user_defined",
+            "arc_length"
+          ],
+          "default": "keep_angle",
+          "description": "固定方向平移，arc_length 选择弧长对齐，其余兼容值使用参数对齐。"
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "cubic",
+            "blend"
+          ],
+          "default": "blend",
+          "description": "单截面无截面间插值，保留此参数用于兼容。"
+        },
+        "body_preference": {
+          "type": "string",
+          "enum": [
+            "sheet",
+            "solid"
+          ],
+          "default": "sheet"
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_studio_surface",
+    "description": "艺术曲面，通过两条或更多截面曲线创建曲面，可选引导曲线和端部过渡控制。需持有 Studio Freeform 许可。",
+    "handler": "ProcessStudioSurface",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sections"
+      ],
+      "properties": {
+        "sections": {
+          "type": "string",
+          "description": "两条或更多截面曲线名或tag，逗号分隔"
+        },
+        "guides": {
+          "type": "string",
+          "description": "可选引导曲线名或tag，逗号分隔"
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "normal_to_end_sections",
+            "normal_to_all_sections",
+            "cubic",
+            "linear_and_blend",
+            "no_end_constraint"
+          ],
+          "default": "normal_to_end_sections"
+        },
+        "position_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_curve_mesh",
+    "description": "通过两组相交曲线创建网格曲面。primary 和 cross 各传至少两条曲线名或 tag。",
+    "handler": "ProcessCurveMesh",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "primary",
+        "cross"
+      ],
+      "properties": {
+        "primary": {
+          "type": "string",
+          "description": "至少两条大致平行的主曲线，逗号分隔"
+        },
+        "cross": {
+          "type": "string",
+          "description": "至少两条大致平行且与主曲线相交的交叉曲线，逗号分隔"
+        },
+        "construction": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "simple",
+            "spline_points"
+          ],
+          "default": "normal"
+        },
+        "body_preference": {
+          "type": "string",
+          "enum": [
+            "sheet",
+            "solid"
+          ],
+          "default": "sheet"
+        },
+        "intersection_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.01
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  }
 ]

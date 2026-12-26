@@ -1,0 +1,118 @@
+[
+  {
+    "name": "在当前 NX 会话执行 Python 并回传结构化结果",
+    "keywords": [
+      "Session.Execute",
+      "NXOpen Python",
+      "run journal",
+      "参数 返回值",
+      "UndoMark",
+      "回滚"
+    ],
+    "text": "C++ 使用 Session.Execute 调用 NX 支持的 Python 运行环境。包装脚本通过 NXOpen.Session.GetSession 获取当前会话。输入和 JSON 结果经独立请求目录传递。执行前创建 UndoMark，异常后 UndoToMark。NX 内置 print 可能重定向至 ListingWindow，捕获输出时须处理 builtins.print 及 sys.stdout/sys.stderr，并在 finally 恢复。当前项目已在 NX2512 验证。",
+    "source": "docs/JOURNAL.md"
+  },
+  {
+    "name": "避免启动桥早期加载 NXOpen 与手工初始化 Python",
+    "keywords": [
+      "startup",
+      "LoadLibrary",
+      "Py_InitializeEx",
+      "崩溃",
+      "访问违例"
+    ],
+    "text": "项目历史记录指出，startup 主桥早期链接 NXOpen 可能影响 NX 初始化。NXOpen 功能放到按需加载的动态库。Python 调用使用 NX 自身的 Session.Execute。",
+    "source": "03_Reference/UF_API_参考手册.md"
+  },
+  {
+    "name": "几何定位需要面边标识、单位和坐标系",
+    "keywords": [
+      "精确坐标",
+      "孔中心",
+      "法向",
+      "曲面",
+      "UF_MODL_ask_face_props",
+      "UF_MODL_ask_minimum_dist_3"
+    ],
+    "text": "先枚举实体、面、边获取当前会话 tag，再对面进行 UV 求值并检查采样点位于修剪区域内。最小距离接口返回两侧最近点。坐标输出须带单位和坐标系语义，装配 occurrence 需要组件变换。模型重开后重新查询 tag。",
+    "source": "02_MCP_Server/src/native/process_inspect_tools.json"
+  },
+  {
+    "name": "细节建模先查签名再用受控 Builder",
+    "keywords": [
+      "圆角",
+      "倒角",
+      "沉头孔",
+      "SOP",
+      "nx_run_journal",
+      "EdgeBlendBuilder"
+    ],
+    "text": "粗坯走固定工具；细节先 nx_api_search、nx_api_member，再 prepare/用户确认/execute。外观圆角、倒角、沉头孔使用 NXOpen 原生 Builder 和真实边面 tag；禁止把体 tag 当边 tag，禁止默认全边圆角。工序为读 tag→约束草图→主特征→细节→nx_body_check+nx_draft_analysis→nx_finish_check。",
+    "source": "docs/建模SOP.md"
+  },
+  {
+    "name": "HolePackageBuilder 螺纹孔必须设置定位 Section 容差",
+    "keywords": [
+      "螺纹孔",
+      "Tolerance Specification",
+      "memory access violation",
+      "HolePosition",
+      "ThreadStandard",
+      "ThreadSize"
+    ],
+    "text": "现场独立 NX2512/NX2612 验证：使用现代 TypeOfHole=ThreadedHole，SizeOfHole=Custom 是合法选项，SDK 没有 SizesOfHoleStandard。显式设置 HolePosition 的 DistanceTolerance=0.01、ChainingTolerance=0.0095、AngleTolerance=0.5 和 Builder.Tolerance=0.01。螺纹表标准与规格必须逐字匹配，例如 Metric Coarse / M6 x 1.0 / 径向啮合0.75。明确设置 RelateHoleDepthToThreadDepth=false、底孔径、孔深、牙深；有效实体、布尔目标、定位点与投影方向同样必需。不要调用已废弃 SetType 来猜测修复。",
+    "source": "01_Bridge_CppNative_ACTIVE/ProcessDressup.cpp"
+  },
+  {
+    "name": "不要混淆弧度、度、百分比和归一化参数",
+    "keywords": [
+      "弧度",
+      "百分比",
+      "变半径",
+      "variable_points",
+      "Sketch",
+      "参数"
+    ],
+    "text": "旧 nx_blend_variable 和 nx_offset_curve_variable 的 pts 位置为 0..100 百分比；新 nx_blend.variable_points.t 为 0..1。旧 process_sketch_geometry.start/end 创建圆弧时直接传弧度；工具中标明度的旋转/拔模角按度。以具体参数说明为准，不要在同名参数间迁移单位假设。",
+    "source": "02_MCP_Server/nx_parameter_help.py"
+  },
+  {
+    "name": "嵌套装配 occurrence 的 GetPosition 返回工作装配绝对变换",
+    "keywords": [
+      "装配",
+      "BOM",
+      "精确坐标",
+      "GetPosition",
+      "绝对坐标",
+      "父组件"
+    ],
+    "text": "NX2512 非空嵌套装配实测：父组件放置[10,20,30]、子原型中局部放置[5,6,7]，工作根装配 occurrence.GetPosition 返回[15,26,37]，不是子相对父组件坐标。nx_query assembly 标记 coordinate_system=work_part_absolute。不要重复乘父变换；组件原型内查询和 occurrence 查询必须区分。BOM occurrences 为结构出现次数，不冒充Teamcenter物料数量。",
+    "source": "02_MCP_Server/nx_query_tools.py"
+  },
+  {
+    "name": "现场展开模块必须携带同版本依赖",
+    "keywords": [
+      "unfold",
+      "hem",
+      "flatpattern",
+      "压死边",
+      "钣金",
+      "LoadLibrary"
+    ],
+    "text": "nx_flatpattern 是 NX SheetMetal FlatPatternBuilder，非钣金体须显式 convert=true；nx_unfold 封装现场 NxUnfoldBtn，nx_hem 封装闭合返边展开。NxUnfoldBtn、NxStep、NxAnalyze、NxProcessTools 必须为同一 SDK 编译且同目录。不要从硬编码 Administrator runtime 加载另一版本DLL。复制展开参数模板unfold.ini；保留现场用户已有配置。",
+    "source": "config/unfold.ini"
+  },
+  {
+    "name": "事务回滚不包括磁盘保存并且超时不等于停止",
+    "keywords": [
+      "nx_batch",
+      "nx_undo",
+      "nx_job",
+      "超时",
+      "回滚",
+      "UndoMark"
+    ],
+    "text": "nx_batch 拒绝保存、导出、开关件和任意脚本，任何工步失败回滚整个模型事务；一次可见撤销可回到整批开始。保存与外部I/O不在NX Undo范围。NX原生调用期间无法由Python强制中止；请求超时后按run_id/job_id查终态，不要自动重复写入。取消排队任务可立即生效，执行中任务在工步边界回滚。",
+    "source": "02_MCP_Server/nx_runtime_tools.py"
+  }
+]

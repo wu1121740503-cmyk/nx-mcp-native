@@ -7,7 +7,7 @@
 | Situation | Action | Acceptance test |
 |---|---|---|
 | Same NX file version on another drive, PC or user account | Regenerate the local MCP configuration and stage the runtime for that user. | Verify the template, paths, bridge and a scratch part. |
-| Switching between 2512.1700 and 2612.1700 | Install the matching startup DLL, replace the three user DLLs as a set and switch the client environment. | Start only the target NX version. Verify desktop communication. |
+| Switching between 2512.1700 and 2612.1700 | Install the matching startup DLL, replace the four user DLLs, including field unfolding, as a set and switch the client environment. | Start only the target NX version. Verify desktop communication. |
 | Another maintenance build of the same series | Read the exact file version. Build against that maintenance release's SDK. | Check dependencies, startup, geometry, save and reopen. |
 | Another continuous release such as 2406, 2412 or 2506 | Compare builders, methods, enums and import libraries in the target SDK. | Verify every workflow you intend to use, with the applicable licenses. |
 | NX 12 or earlier installation layouts | Locate ugraf.exe, SDK, templates and startup folder. Update detection and the relative paths in the source. | Start with the bridge and add each extension in turn. |
@@ -39,7 +39,7 @@ Record the file version, maintenance level, SDK, MSVC toolset and part units. UG
 | Startup bridge | `ufsta`, `StartBridge` and `DoNewPart` in `NxMcpBridge.cpp` | Startup loading, UF functions, millimeter template and local queue |
 | Drawing and forming | `NxStep.cpp` | Drawing and BodyDes APIs, translator settings and module licenses |
 | Analysis and dispatch | `NxAnalyze.cpp` | NXOpen builders, batch path and `ProcessTools` export |
-| Sketch, surfaces and features | `Process*.cpp`, `ProcessCommon.h`, five JSON schemas | Handler names, builder lifetimes, undo on failure and version-specific enums |
+| Sketch, surfaces and features | `Process*.cpp`, `ProcessCommon.h`, six JSON schemas | Handler names, builder lifetimes, undo on failure and version-specific enums |
 
 The sharing build resolves the template and DXFDWG definition relative to the running executable. Check the callers of `NxInstallFile` in the bridge and NxStep. If a release uses `UGII\ugraf.exe`, update the executable checks in `build.ps1` and `stage.ps1`, the Python search and relative C++ paths together. For custom templates, open the template in the target NX first, verify the units and access, and change both `DoNewPart` and the template shown by Python.
 
@@ -56,7 +56,7 @@ Get-Command cl.exe, link.exe, dumpbin.exe
 .\scripts\stage.ps1 -NxBase $nx -Destination ".\stage\$ver-trial"
 ```
 
-The build produces four x64 DLLs. The startup module uses UF, while NXOpen extensions load on demand. On the 2612.1700 installation, resolving NXString and NXException required `libnxopencppcore.lib`. The build adds it when present. Keep headers, import libraries and the NX process on the same release. Use `-ExtraInclude` for your own authorized compatibility headers if needed.
+The build produces five x64 DLLs, including the field `NxUnfoldBtn.dll` module. The startup module uses UF, while NXOpen extensions load on demand. On the 2612.1700 installation, resolving NXString and NXException required `libnxopencppcore.lib`. The build adds it when present. Keep headers, import libraries and the NX process on the same release. Use `-ExtraInclude` for your own authorized compatibility headers if needed.
 
 ```powershell
 Get-ChildItem "$nx\UGOPEN" -Filter 'libnxopencpp*.lib' | Select-Object Name
@@ -84,14 +84,14 @@ Get-ChildItem "$env:TEMP\NX-MCP-test\*.log" | Sort-Object LastWriteTime -Descend
 
 3. Inspect the new log for `finished`, one solid, five sheets and three rejected invalid requests. The batch runner can return 0 after an exception. Check the log as well as the exit code.
 4. Follow the [desktop installation steps](../README.en.md). Check `bridge-native.log` for `ufsta entered` and `bridge started`, then run the live test. Confirm the work part, execute the [surface example](EXAMPLES.en.md), save and reopen the copy, resolve fresh tags, and call `nx_body_check`.
-5. Record version, licenses, hashes, tool count, successful operations and failures. Deploy all four DLLs with the matching Python modules and JSON definitions. Restore the previous set together if the acceptance test fails.
+5. Record version, licenses, hashes, tool count, successful operations and failures. Deploy all five DLLs, all Python modules, six JSON definitions, the API index and unfold configuration together. See the [2.3 report](UPGRADE_2.3.zh-CN.md) for layered validation. Restore the previous set together if the acceptance test fails.
 
 ## Troubleshooting
 
 | Symptom | Diagnostic |
 |---|---|
 | Console waits on startup | A stdio server waits for input. Use the checker. A client should send notifications without waiting for a response. |
-| Only 96 tools appear | Check the Python script path. Update the three Python files and five schemas, restart the server and refresh the client. |
+| Fewer than 155 canonical tools appear | Check the Python script path. Update all Python modules and six schemas, restart the server and refresh the client. User extensions are counted separately. |
 | `nx_locations` succeeds and `nx_status` times out | Confirm startup loading, account and idle UI. Inspect the part for changes before retrying a timed-out modeling operation. |
 | `Cannot load NxProcessTools.dll` | Check dependent DLLs, architecture and the per-user runtime. For an unknown handler, compare exports with the JSON definitions. |
 | Part creation or DXF export fails | Check the template and `DXFDWG\dxfdwg.def`. Use a writable folder and a path representable by the Windows code page. |

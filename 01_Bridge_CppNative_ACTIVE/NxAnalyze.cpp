@@ -175,7 +175,12 @@ extern "C" __declspec(dllexport) int ProcessTools(const char *args, char *msg, i
         return EARG;
     }
     FILE *input = nullptr;
-    fopen_s(&input, payload.c_str(), "rb");
+    const int wideCount = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, payload.c_str(), -1, nullptr, 0);
+    std::wstring widePayload(wideCount > 0 ? wideCount : 0, L'\0');
+    if (wideCount > 0) {
+        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, payload.c_str(), -1, &widePayload[0], wideCount);
+        _wfopen_s(&input, widePayload.c_str(), L"rb");
+    }
     if (!input) { _snprintf_s(msg, msgLen, _TRUNCATE, "Cannot read process-tool arguments"); return EARG; }
     fseek(input, 0, SEEK_END);
     const long length = ftell(input);

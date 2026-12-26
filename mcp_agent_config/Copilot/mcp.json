@@ -1,0 +1,15 @@
+{
+  "servers": {
+    "nx": {
+      "type": "stdio",
+      "command": "C:\\Python314\\python.exe",
+      "args": [
+        "-B",
+        "C:\\Users\\YOUR_USER\\AppData\\Local\\nx-mcp\\nx_mcp_server.py"
+      ],
+      "env": {
+        "NX_MCP_NX_BASE": "D:\\Program Files\\Siemens\\DesigncenterNX2512"
+      }
+    }
+  }
+}

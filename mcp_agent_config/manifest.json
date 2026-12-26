@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-26T09:10:21.131077+00:00",
+  "tools": 155,
+  "schema_sha256": "8c6b5ba05635e3210dfa371fed28a89f5d1b5bce826742aeb9377b65be603f25",
+  "server": "C:\\Users\\YOUR_USER\\AppData\\Local\\nx-mcp\\nx_mcp_server.py",
+  "python": "C:\\Python314\\python.exe",
+  "nx_base": "D:\\Program Files\\Siemens\\DesigncenterNX2512",
+  "sources": [
+    {
+      "title": "Claude Code MCP",
+      "url": "https://code.claude.com/docs/en/mcp",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "title": "Copilot VS Code MCP",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/extend-copilot-with-tools-and-context/extend-copilot-chat-with-mcp",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "title": "Copilot 项目指令",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "title": "Copilot CLI MCP",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "title": "OpenCode MCP",
+      "url": "https://opencode.ai/docs/mcp-servers/",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "title": "OpenCode V1 迁移",
+      "url": "https://opencode.ai/docs/migrate-v1/",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "title": "Codex MCP",
+      "url": "https://developers.openai.com/codex/mcp/",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "title": "Codex 项目指令",
+      "url": "https://developers.openai.com/codex/guides/agents-md/",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "title": "Codex 技能",
+      "url": "https://developers.openai.com/codex/skills/",
+      "checked_on": "2026-12-26"
+    }
+  ]
+}

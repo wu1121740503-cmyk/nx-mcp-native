@@ -41,7 +41,7 @@ Requesting `body_preference=solid` on this open line should produce a closed-sec
 
 ## Client messages
 
-The [JSON sequence](../examples/surface.json) contains ordered call arguments. Confirm the scratch part before creating objects, run calls sequentially, and check `isError`. A stdio client sends `initialize`, then `notifications/initialized`, followed by `tools/list` and `tools/call`. Use one JSON message per line and read replies only for requests with IDs. See the [stdio checker](../scripts/check_mcp.py).
+The [JSON sequence](../examples/surface.json) contains ordered call arguments. Confirm the scratch part before creating objects, run calls sequentially, and check MCP `isError` plus the structured envelope's `ok`. Read model results under `data` and consult `error.hint` on failure. A stdio client sends `initialize`, reads its modeling `instructions`, then sends `notifications/initialized`, followed by `tools/list` and `tools/call`. Use one JSON message per line and read replies only for requests with IDs. See the [stdio checker](../scripts/check_mcp.py).
 
 ## Example for forming work
 

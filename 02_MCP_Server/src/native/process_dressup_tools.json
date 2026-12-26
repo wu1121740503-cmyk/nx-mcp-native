@@ -1,0 +1,1951 @@
+[
+  {
+    "name": "nx_blend",
+    "description": "用 NXOpen EdgeBlendBuilder 对真实边分组圆角，支持相切链和变半径点。单位为工作部件长度单位，默认半径 1。例：edges=[\"123\"],radius=0.8；反例：仅 body=\"123\" 会被拒绝，全部边须显式 all_edges=true。外观精修优先查 API 后用受控 nx_run_journal。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "目标实体 tag 或单实体特征 tag；仅 all_edges=true 时需要。",
+          "minLength": 1
+        },
+        "edges": {
+          "type": "array",
+          "description": "真实边 tag 列表；禁止传边序号。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "all_edges": {
+          "type": "boolean",
+          "description": "显式允许选取 body 的全部边；默认 false，外观圆角禁止此模式。",
+          "default": false
+        },
+        "tangent_chain": {
+          "type": "boolean",
+          "description": "沿相切边链扩展；默认 false。",
+          "default": false
+        },
+        "angle_tolerance": {
+          "type": "number",
+          "description": "相切链角度容差，度。",
+          "default": 0.5,
+          "exclusiveMinimum": 0
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        },
+        "radius": {
+          "type": "number",
+          "description": "默认常半径，部件长度单位；使用 groups 时按组覆盖。",
+          "default": 1,
+          "exclusiveMinimum": 0
+        },
+        "groups": {
+          "type": "array",
+          "description": "不同半径的边组；与单组 edges/radius 二选一。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "edges": {
+                "type": "array",
+                "description": "本组真实边 tag 列表。",
+                "items": {
+                  "type": "string",
+                  "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 512
+              },
+              "radius": {
+                "type": "number",
+                "description": "本组半径，工作部件长度单位。",
+                "exclusiveMinimum": 0
+              },
+              "tangent_chain": {
+                "type": "boolean",
+                "description": "沿相切边链扩展；默认 false。",
+                "default": false
+              }
+            },
+            "required": [
+              "edges",
+              "radius"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "variable_points": {
+          "type": "array",
+          "description": "已选边上的变半径点，t 为 0..1；半径必须大于零。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "edge": {
+                "type": "string",
+                "description": "已选链组中的真实边 tag。",
+                "minLength": 1
+              },
+              "t": {
+                "type": "number",
+                "description": "沿边归一化参数，0 为起点，1 为终点。",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "radius": {
+                "type": "number",
+                "description": "该点半径，部件长度单位。",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "edge",
+              "t",
+              "radius"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 512
+        },
+        "tolerance": {
+          "type": "number",
+          "description": "模型距离容差，部件长度单位。",
+          "default": 0.01,
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "handler": "ProcessBlend",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_chamfer",
+    "description": "用 NXOpen ChamferBuilder 对真实边倒角，支持非对称分组。长度用部件单位，角度用度。例：edges=[\"123\"],offset1=1,offset2=2；反例：edges=[\"1\"] 不能表示第一条边。外观精修优先受控代码。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "目标实体 tag 或单实体特征 tag；仅 all_edges=true 时需要。",
+          "minLength": 1
+        },
+        "edges": {
+          "type": "array",
+          "description": "真实边 tag 列表；禁止传边序号。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "all_edges": {
+          "type": "boolean",
+          "description": "显式允许选取 body 的全部边；默认 false，外观圆角禁止此模式。",
+          "default": false
+        },
+        "tangent_chain": {
+          "type": "boolean",
+          "description": "沿相切边链扩展；默认 false。",
+          "default": false
+        },
+        "angle_tolerance": {
+          "type": "number",
+          "description": "相切链角度容差，度。",
+          "default": 0.5,
+          "exclusiveMinimum": 0
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        },
+        "offset1": {
+          "type": "number",
+          "description": "第一侧偏移距离。",
+          "default": 1,
+          "exclusiveMinimum": 0
+        },
+        "offset2": {
+          "type": "number",
+          "description": "第二侧偏移距离；默认等于 offset1。",
+          "exclusiveMinimum": 0
+        },
+        "mode": {
+          "type": "string",
+          "description": "symmetric 等距、two_offsets 非对称、offset_angle 距离角度。",
+          "enum": [
+            "symmetric",
+            "two_offsets",
+            "offset_angle"
+          ],
+          "default": "two_offsets"
+        },
+        "angle": {
+          "type": "number",
+          "description": "距离角度模式的夹角，度。",
+          "default": 45
+        },
+        "reverse": {
+          "type": "boolean",
+          "description": "翻转偏移方向。",
+          "default": false
+        },
+        "groups": {
+          "type": "array",
+          "description": "每组独立边列表、偏移和角度；整组事务回滚。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "edges": {
+                "type": "array",
+                "description": "本组真实边 tag。",
+                "items": {
+                  "type": "string",
+                  "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 512
+              },
+              "offset1": {
+                "type": "number",
+                "description": "第一侧偏移距离，部件长度单位。",
+                "exclusiveMinimum": 0
+              },
+              "offset2": {
+                "type": "number",
+                "description": "第二侧偏移距离，部件长度单位；默认同第一侧。",
+                "exclusiveMinimum": 0
+              },
+              "mode": {
+                "type": "string",
+                "description": "symmetric 等距、two_offsets 非对称、offset_angle 距离角度。",
+                "enum": [
+                  "symmetric",
+                  "two_offsets",
+                  "offset_angle"
+                ],
+                "default": "two_offsets"
+              },
+              "angle": {
+                "type": "number",
+                "description": "offset_angle 模式的角度，度。",
+                "default": 45
+              },
+              "reverse": {
+                "type": "boolean",
+                "description": "翻转两侧偏移对应关系。",
+                "default": false
+              },
+              "tangent_chain": {
+                "type": "boolean",
+                "description": "将边扩展成相切链。",
+                "default": false
+              }
+            },
+            "required": [
+              "edges",
+              "offset1"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "handler": "ProcessChamfer",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_hole",
+    "description": "用 HolePackageBuilder 创建简单孔、沉孔(counterbore)、埋头孔(countersink)、通孔或螺纹孔。使用真实目标体，坐标为模型绝对坐标；默认沿 +Z 钻孔，请明确向实体内部的方向。例：body=\"123\",x=5,y=5,z=10,dz=-1,diameter=4,through=true；反例：默认方向朝体外导致无交集。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "被钻孔的目标实体/单实体特征 tag。",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "description": "孔型；counterbore 为平底沉孔，countersink 为锥形埋头孔。",
+          "enum": [
+            "simple",
+            "counterbore",
+            "countersink",
+            "threaded"
+          ],
+          "default": "simple"
+        },
+        "diameter": {
+          "type": "number",
+          "description": "孔直径，部件长度单位。",
+          "default": 5,
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": "number",
+          "description": "孔深，部件长度单位。",
+          "default": 10,
+          "exclusiveMinimum": 0
+        },
+        "through": {
+          "type": "boolean",
+          "description": "以目标实体贯穿为深度限值。",
+          "default": false
+        },
+        "counter_diameter": {
+          "type": "number",
+          "description": "沉孔/埋头孔大径；默认孔径的 1.6/1.8 倍。",
+          "exclusiveMinimum": 0
+        },
+        "counter_depth": {
+          "type": "number",
+          "description": "平底沉孔深度。",
+          "default": 2,
+          "exclusiveMinimum": 0
+        },
+        "counter_angle": {
+          "type": "number",
+          "description": "埋头孔锥角，度。",
+          "default": 90
+        },
+        "thread_standard": {
+          "type": "string",
+          "description": "螺纹孔必填：已安装 NX 螺纹表标准名，先查现场表。"
+        },
+        "thread_size": {
+          "type": "string",
+          "description": "螺纹孔必填：已安装 NX 螺纹规格名。"
+        },
+        "radial_engage": {
+          "type": "string",
+          "description": "NX 螺纹表的啮合率选项，必须与安装表条目一致。",
+          "default": "0.75"
+        },
+        "thread_depth": {
+          "type": "number",
+          "description": "螺纹深度，零件单位；默认 depth 的 75%，与底孔深度分开。",
+          "exclusiveMinimum": 0
+        },
+        "points": {
+          "type": "array",
+          "description": "可选已有 NX 点 tag 列表，替代单个 x/y/z 定位。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "tolerance": {
+          "type": "number",
+          "description": "模型距离容差。",
+          "default": 0.01,
+          "exclusiveMinimum": 0
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        },
+        "x": {
+          "type": "number",
+          "description": "孔/轴原点的模型坐标，部件长度单位。",
+          "default": 0
+        },
+        "y": {
+          "type": "number",
+          "description": "孔/轴原点的模型坐标，部件长度单位。",
+          "default": 0
+        },
+        "z": {
+          "type": "number",
+          "description": "孔/轴原点的模型坐标，部件长度单位。",
+          "default": 0
+        },
+        "dx": {
+          "type": "number",
+          "description": "方向向量分量，自动归一化，不得全零。",
+          "default": 0
+        },
+        "dy": {
+          "type": "number",
+          "description": "方向向量分量，自动归一化，不得全零。",
+          "default": 0
+        },
+        "dz": {
+          "type": "number",
+          "description": "方向向量分量，自动归一化，不得全零。",
+          "default": 1
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessHole",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_dressup",
+    "description": "自动逐组试圆角半径。每个候选有独立 UndoMark，失败即回滚后试下一个；任一组全失败则整次事务回滚。返回每次尝试和最终半径。例：groups=[{\"edges\":[\"123\"],\"radii\":[2,1,0.5]}]；反例：不得混入未经查询的边序号。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "description": "顺序处理的边组；前组改变拓扑后，后组 tag 若失效会整体回滚。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "edges": {
+                "type": "array",
+                "description": "本组真实边 tag 列表。",
+                "items": {
+                  "type": "string",
+                  "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 512
+              },
+              "radii": {
+                "type": "array",
+                "description": "按给定顺序逐个尝试的半径，部件长度单位，建议由大到小。",
+                "items": {
+                  "type": "number",
+                  "description": "候选半径。",
+                  "exclusiveMinimum": 0
+                },
+                "minItems": 1,
+                "maxItems": 20
+              },
+              "tangent_chain": {
+                "type": "boolean",
+                "description": "沿相切边链扩展。",
+                "default": false
+              }
+            },
+            "required": [
+              "edges",
+              "radii"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "tolerance": {
+          "type": "number",
+          "description": "模型距离容差。",
+          "default": 0.01,
+          "exclusiveMinimum": 0
+        },
+        "angle_tolerance": {
+          "type": "number",
+          "description": "相切链角度容差，度。",
+          "default": 0.5,
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "groups"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessDressup",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_shell_groups",
+    "description": "用 ShellBuilder 抽壳并按面组设局部壁厚。默认向内，原始几何无效或组不相容时回滚。例：body=\"123\",thickness=1,remove_faces=[\"456\"]。反例：面 tag 必须属于目标体。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "目标实体 tag。",
+          "minLength": 1
+        },
+        "thickness": {
+          "type": "number",
+          "description": "默认壁厚，部件长度单位。",
+          "default": 1,
+          "exclusiveMinimum": 0
+        },
+        "outward": {
+          "type": "boolean",
+          "description": "默认壁厚向外。",
+          "default": false
+        },
+        "remove_faces": {
+          "type": "array",
+          "description": "开口处需移除的真实面 tag；省略表示封闭壳体。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "groups": {
+          "type": "array",
+          "description": "不同壁厚的面组。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "faces": {
+                "type": "array",
+                "description": "使用局部厚度的真实面 tag。",
+                "items": {
+                  "type": "string",
+                  "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 512
+              },
+              "thickness": {
+                "type": "number",
+                "description": "本组壁厚，部件长度单位。",
+                "exclusiveMinimum": 0
+              },
+              "outward": {
+                "type": "boolean",
+                "description": "将本组厚度方向翻到外侧。",
+                "default": false
+              }
+            },
+            "required": [
+              "faces",
+              "thickness"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        },
+        "tolerance": {
+          "type": "number",
+          "description": "模型距离容差，部件长度单位，默认 0.01。",
+          "default": 0.01,
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessShellGroups",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_draft_groups",
+    "description": "用 DraftBuilder 对多个面组施加不同拔模角，使用 stationary_faces 为固定参考。方向用模型向量，角度为度。例：stationary_faces=[\"123\"],groups=[{\"faces\":[\"456\"],\"angle\":2}]。反例：固定面和目标面不可盲猜。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "stationary_faces": {
+          "type": "array",
+          "description": "固定的平面/曲面参考面 tag 列表。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "groups": {
+          "type": "array",
+          "description": "每组独立面列表及角度。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "faces": {
+                "type": "array",
+                "description": "本组需拔模的真实面 tag。",
+                "items": {
+                  "type": "string",
+                  "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 512
+              },
+              "angle": {
+                "type": "number",
+                "description": "拔模角，度，范围 (-89,89)。"
+              }
+            },
+            "required": [
+              "faces",
+              "angle"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        },
+        "x": {
+          "type": "number",
+          "description": "孔/轴原点的模型坐标，部件长度单位。",
+          "default": 0
+        },
+        "y": {
+          "type": "number",
+          "description": "孔/轴原点的模型坐标，部件长度单位。",
+          "default": 0
+        },
+        "z": {
+          "type": "number",
+          "description": "孔/轴原点的模型坐标，部件长度单位。",
+          "default": 0
+        },
+        "dx": {
+          "type": "number",
+          "description": "方向向量分量，自动归一化，不得全零。",
+          "default": 0
+        },
+        "dy": {
+          "type": "number",
+          "description": "方向向量分量，自动归一化，不得全零。",
+          "default": 0
+        },
+        "dz": {
+          "type": "number",
+          "description": "方向向量分量，自动归一化，不得全零。",
+          "default": 1
+        },
+        "tolerance": {
+          "type": "number",
+          "description": "模型距离容差，部件长度单位，默认 0.01。",
+          "default": 0.01,
+          "exclusiveMinimum": 0
+        },
+        "angle_tolerance": {
+          "type": "number",
+          "description": "角度容差，度，默认 0.5。",
+          "default": 0.5,
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "stationary_faces",
+        "groups"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessDraftGroups",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_thread",
+    "description": "用 ThreadBuilder 在真实圆柱面上创建符号或详细螺纹。默认符号螺纹、右旋、手动规格；详细螺纹耗时更长。例：face=\"123\",major_diameter=6,minor_diameter=5,pitch=1,length=10；反例：不得传体或平面 tag。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "face": {
+          "type": "string",
+          "description": "圆柱面真实 tag。",
+          "minLength": 1
+        },
+        "detailed": {
+          "type": "boolean",
+          "description": "true 创建详细几何；默认 false 创建符号螺纹。",
+          "default": false
+        },
+        "left_hand": {
+          "type": "boolean",
+          "description": "左旋螺纹，默认右旋。",
+          "default": false
+        },
+        "reverse": {
+          "type": "boolean",
+          "description": "翻转螺纹沿圆柱的方向。",
+          "default": false
+        },
+        "full_length": {
+          "type": "boolean",
+          "description": "沿圆柱可用范围贯穿螺纹长度。",
+          "default": false
+        },
+        "length": {
+          "type": "number",
+          "description": "螺纹长度，部件长度单位。",
+          "default": 10,
+          "exclusiveMinimum": 0
+        },
+        "standard": {
+          "type": "string",
+          "description": "可选 NX 螺纹表标准；省略则使用手动直径和螺距。"
+        },
+        "size": {
+          "type": "string",
+          "description": "使用标准表时的规格名。"
+        },
+        "major_diameter": {
+          "type": "number",
+          "description": "手动外径。",
+          "default": 6,
+          "exclusiveMinimum": 0
+        },
+        "minor_diameter": {
+          "type": "number",
+          "description": "手动内径。",
+          "default": 5,
+          "exclusiveMinimum": 0
+        },
+        "pitch": {
+          "type": "number",
+          "description": "手动螺距。",
+          "default": 1,
+          "exclusiveMinimum": 0
+        },
+        "angle": {
+          "type": "number",
+          "description": "手动牙型角，度。",
+          "default": 60
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        },
+        "start_face": {
+          "type": "string",
+          "description": "可选螺纹起始平面端面 tag；省略时选择圆柱轴向最小端，reverse=true 时选择最大端。"
+        }
+      },
+      "required": [
+        "face"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessThread",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_boss",
+    "description": "用原生 CylinderBuilder 创建并合并圆柱凸台。目标体必须与凸台相交。长度用部件单位。例：body=\"123\",x=10,y=10,z=5,diameter=8,height=4。反例：与目标体分离会由 NX 拒绝并回滚。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "合并到的目标实体 tag。",
+          "minLength": 1
+        },
+        "diameter": {
+          "type": "number",
+          "description": "凸台直径。",
+          "default": 10,
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "description": "凸台高度。",
+          "default": 5,
+          "exclusiveMinimum": 0
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        },
+        "x": {
+          "type": "number",
+          "description": "孔/轴原点的模型坐标，部件长度单位。",
+          "default": 0
+        },
+        "y": {
+          "type": "number",
+          "description": "孔/轴原点的模型坐标，部件长度单位。",
+          "default": 0
+        },
+        "z": {
+          "type": "number",
+          "description": "孔/轴原点的模型坐标，部件长度单位。",
+          "default": 0
+        },
+        "dx": {
+          "type": "number",
+          "description": "方向向量分量，自动归一化，不得全零。",
+          "default": 0
+        },
+        "dy": {
+          "type": "number",
+          "description": "方向向量分量，自动归一化，不得全零。",
+          "default": 0
+        },
+        "dz": {
+          "type": "number",
+          "description": "方向向量分量，自动归一化，不得全零。",
+          "default": 1
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessBoss",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_rib",
+    "description": "用原生 RibBuilder 由共面开口曲线生成加强筋并合并目标体，目标面须能封盖开口体积。长度用部件单位。例：在有底板和竖壁的 L 形体上，以连接壁与底的两段草图线作 curves，type=parallel,thickness=2。反例：普通底板上任意悬空曲线可能无法封盖；闭合轮廓应走拉伸。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "目标实体 tag。",
+          "minLength": 1
+        },
+        "curves": {
+          "type": "array",
+          "description": "共面开口曲线 tag 列表。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "thickness": {
+          "type": "number",
+          "description": "筋厚，默认对称于曲线。",
+          "default": 2,
+          "exclusiveMinimum": 0
+        },
+        "type": {
+          "type": "string",
+          "description": "筋方向相对于截面平面。",
+          "enum": [
+            "perpendicular",
+            "parallel"
+          ],
+          "default": "perpendicular"
+        },
+        "reverse": {
+          "type": "boolean",
+          "description": "翻转加强筋方向。",
+          "default": false
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        }
+      },
+      "required": [
+        "body",
+        "curves"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessRib",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_flatpattern",
+    "description": "用 NX 原生 FlatPatternBuilder 创建关联钣金平面展开。非钣金体须显式 convert=true；复杂自由曲面请用 nx_unfold。例：body=\"123\",base_face=\"456\"。反例：不自动对普通实体隐式钣金转换；需要 NX Sheet Metal 许可证。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "目标实体 tag。",
+          "minLength": 1
+        },
+        "base_face": {
+          "type": "string",
+          "description": "可选固定平面面 tag；省略时选最大平面包围盒候选。",
+          "minLength": 1
+        },
+        "x_edge": {
+          "type": "string",
+          "description": "可选 X 轴参考边 tag，默认固定面的第一条边。",
+          "minLength": 1
+        },
+        "convert": {
+          "type": "boolean",
+          "description": "显式先将非钣金体转换为钣金；可能受料厚和几何限制。",
+          "default": false
+        },
+        "associative": {
+          "type": "boolean",
+          "description": "保留展开与原模型的关联。",
+          "default": true
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessFlatpattern",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_unfold",
+    "description": "调用已纳入发布包的现场 NxUnfoldBtn 模块，无窗口执行“抽面→可选半厚偏置→一步展开→轮廓收尾”。例：faces=[\"123\"],fixed_edges=[\"456\"],offset=true。反例：先查询真实面/边，不使用截图估算选择；工艺结果应与金样对比。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "faces": {
+          "type": "array",
+          "description": "同一零件的待展开真实面 tag 列表。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "fixed_edges": {
+          "type": "array",
+          "description": "可选展开固定约束边；省略时沿输入面自动选择。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "offset": {
+          "type": "boolean",
+          "description": "按现场流程先偏置到中位面。",
+          "default": true
+        }
+      },
+      "required": [
+        "faces"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessUnfold",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_hem",
+    "description": "封装现场 HemUnfold 压死边展开算法，用返边面和圆柱半径面定义压死边。此工具用于展开既有压死边，并非新建折弯。例：body=\"123\",return_faces=[\"456\"],radius_faces=[\"789\"]；反例：K 系数须按本企业料厚/材料标定，不是通用制造保证。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "含压死边的目标实体 tag。",
+          "minLength": 1
+        },
+        "return_faces": {
+          "type": "array",
+          "description": "压死边返边侧的平面真实 tag，可多面。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "radius_faces": {
+          "type": "array",
+          "description": "压死边外侧圆柱半径面 tag，可多面。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "thickness": {
+          "type": "number",
+          "description": "料厚，部件长度单位；0 表示使用现场算法默认值（所选外圆柱面的半径），建议明确给实测料厚。",
+          "default": 0
+        },
+        "k_factor": {
+          "type": "number",
+          "description": "压死边展开 K 系数；默认来自现场 0.8 mm 样例。",
+          "default": 0.5224261007,
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "body",
+        "return_faces",
+        "radius_faces"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessHem",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_bead",
+    "description": "用 NX SheetMetal BeadBuilder 在钣金上沿开口截面创建加强压筋。长度用部件单位。例：curves=[\"123\"],height=2,width=6；反例：曲线必须位于适用钣金面上，需要 NX Sheet Metal 许可证。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "curves": {
+          "type": "array",
+          "description": "钣金面上的共面开口曲线 tag 列表。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "height": {
+          "type": "number",
+          "description": "压筋高度。",
+          "default": 2,
+          "exclusiveMinimum": 0
+        },
+        "width": {
+          "type": "number",
+          "description": "压筋宽度。",
+          "default": 6,
+          "exclusiveMinimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "description": "压筋截面半径。",
+          "default": 1,
+          "exclusiveMinimum": 0
+        },
+        "type": {
+          "type": "string",
+          "description": "圆形/U形/V形截面。",
+          "enum": [
+            "circular",
+            "u",
+            "v"
+          ],
+          "default": "circular"
+        },
+        "reverse": {
+          "type": "boolean",
+          "description": "翻转压筋高度方向。",
+          "default": false
+        },
+        "end_type": {
+          "type": "string",
+          "description": "压筋端部形式，默认 formed 封闭成形端。",
+          "enum": [
+            "formed",
+            "punched",
+            "lanced",
+            "tapered"
+          ],
+          "default": "formed"
+        },
+        "punched_width": {
+          "type": "number",
+          "description": "冲切端宽度，默认等于 width，部件长度单位。",
+          "exclusiveMinimum": 0
+        },
+        "name": {
+          "type": "string",
+          "description": "可选新特征名称；默认由 NX 命名。"
+        }
+      },
+      "required": [
+        "curves"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessBead",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_finish_check",
+    "description": "精修收工检查：返回每体一致性错误、体面边数量和是否通过。无 bodies 时检查所有工作体，上限 64；不修改模型。例：bodies=[\"123\"]。反例：passed 不代表工艺合格，仍必须执行 nx_draft_analysis 检查拔模方向并核对设计意图。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bodies": {
+          "type": "array",
+          "description": "待检查的实体 tag 列表；省略检查工作部件全部体。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件中对象的真实 NX tag；先查询，不可用列表序号。",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 512
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "handler": "ProcessFinishCheck",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_profile",
+    "description": "建立可组合的线/三点弧/圆/样条/曲线圆角轮廓，或读取给定曲线/草图的截面曲线 tag。例：segments=[{\"type\":\"line\",\"start\":[0,0,0],\"end\":[10,0,0]}]。指定 sketch 时将几何加入该草图，并需随后加约束尺寸及求解。反例：fillet 的索引只可引用前面已创建段；不得将圆角弧当作修剪后轮廓之外的独立闭环。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "description": "按序创建几何段。未指定 sketch 时用模型绝对坐标；有 sketch 时用草图局部坐标。",
+          "items": {
+            "type": "object",
+            "description": "几何段定义；line 要 start/end，arc 要 start/mid/end，circle 要 center/radius，spline 要 points，fillet 要 curve_a/b 或 a_index/b_index 以及 center_hint/radius。",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "几何段类型。",
+                "enum": [
+                  "line",
+                  "arc",
+                  "circle",
+                  "spline",
+                  "fillet"
+                ]
+              },
+              "start": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "end": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "mid": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "center": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "radius": {
+                "type": "number",
+                "description": "圆/圆角半径，部件长度单位。",
+                "exclusiveMinimum": 0
+              },
+              "points": {
+                "type": "array",
+                "description": "样条通过点，不重复周期曲线首末点。",
+                "items": {
+                  "type": "array",
+                  "description": "坐标，2 或 3 个数；部件长度单位。",
+                  "items": {
+                    "type": "number",
+                    "description": "坐标分量。"
+                  },
+                  "minItems": 2,
+                  "maxItems": 3
+                },
+                "minItems": 2,
+                "maxItems": 1000
+              },
+              "degree": {
+                "type": "integer",
+                "description": "样条次数，默认 min(3,点数-1)。",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "periodic": {
+                "type": "boolean",
+                "description": "闭合周期样条，默认 false。",
+                "default": false
+              },
+              "alternate": {
+                "type": "boolean",
+                "description": "三点弧取另一解，默认 false。",
+                "default": false
+              },
+              "x_axis": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "y_axis": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "curve_a": {
+                "type": "string",
+                "description": "圆角第一条现有曲线 tag。"
+              },
+              "curve_b": {
+                "type": "string",
+                "description": "圆角第二条现有曲线 tag。"
+              },
+              "a_index": {
+                "type": "integer",
+                "description": "圆角第一条曲线在前面已创建 segments 的 0 起始索引。",
+                "minimum": 0
+              },
+              "b_index": {
+                "type": "integer",
+                "description": "圆角第二条曲线在前面已创建 segments 的 0 起始索引。",
+                "minimum": 0
+              },
+              "center_hint": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "trim": {
+                "type": "boolean",
+                "description": "圆角修剪两条源曲线，默认 true。",
+                "default": true
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "curves": {
+          "type": "array",
+          "description": "已有真实曲线 tag 列表。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件真实对象 tag 或唯一名称；先查询，不可使用列表序号。"
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "sketch": {
+          "type": "string",
+          "description": "当前工作部件真实对象 tag 或唯一名称；先查询，不可使用列表序号。"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "handler": "ProcessProfile",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_extrude",
+    "description": "用原生 ExtrudeBuilder 拉伸几何段、草图或曲线 tag，支持模型任意方向及起止限值。长度为部件单位，角度为度。例：sketch=\"123\",dirz=1,start=0,end=10。反例：实体截面必须闭合、不能用空草图或自交轮廓；复杂细节先查 API 再走 nx_run_journal。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "description": "按序创建几何段。未指定 sketch 时用模型绝对坐标；有 sketch 时用草图局部坐标。",
+          "items": {
+            "type": "object",
+            "description": "几何段定义；line 要 start/end，arc 要 start/mid/end，circle 要 center/radius，spline 要 points，fillet 要 curve_a/b 或 a_index/b_index 以及 center_hint/radius。",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "几何段类型。",
+                "enum": [
+                  "line",
+                  "arc",
+                  "circle",
+                  "spline",
+                  "fillet"
+                ]
+              },
+              "start": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "end": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "mid": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "center": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "radius": {
+                "type": "number",
+                "description": "圆/圆角半径，部件长度单位。",
+                "exclusiveMinimum": 0
+              },
+              "points": {
+                "type": "array",
+                "description": "样条通过点，不重复周期曲线首末点。",
+                "items": {
+                  "type": "array",
+                  "description": "坐标，2 或 3 个数；部件长度单位。",
+                  "items": {
+                    "type": "number",
+                    "description": "坐标分量。"
+                  },
+                  "minItems": 2,
+                  "maxItems": 3
+                },
+                "minItems": 2,
+                "maxItems": 1000
+              },
+              "degree": {
+                "type": "integer",
+                "description": "样条次数，默认 min(3,点数-1)。",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "periodic": {
+                "type": "boolean",
+                "description": "闭合周期样条，默认 false。",
+                "default": false
+              },
+              "alternate": {
+                "type": "boolean",
+                "description": "三点弧取另一解，默认 false。",
+                "default": false
+              },
+              "x_axis": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "y_axis": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "curve_a": {
+                "type": "string",
+                "description": "圆角第一条现有曲线 tag。"
+              },
+              "curve_b": {
+                "type": "string",
+                "description": "圆角第二条现有曲线 tag。"
+              },
+              "a_index": {
+                "type": "integer",
+                "description": "圆角第一条曲线在前面已创建 segments 的 0 起始索引。",
+                "minimum": 0
+              },
+              "b_index": {
+                "type": "integer",
+                "description": "圆角第二条曲线在前面已创建 segments 的 0 起始索引。",
+                "minimum": 0
+              },
+              "center_hint": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "trim": {
+                "type": "boolean",
+                "description": "圆角修剪两条源曲线，默认 true。",
+                "default": true
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "curves": {
+          "type": "array",
+          "description": "已有真实曲线 tag 列表。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件真实对象 tag 或唯一名称；先查询，不可使用列表序号。"
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "sketch": {
+          "type": "string",
+          "description": "当前工作部件真实对象 tag 或唯一名称；先查询，不可使用列表序号。"
+        },
+        "operation": {
+          "type": "string",
+          "description": "布尔模式，默认 create；其他模式必须给 target。",
+          "enum": [
+            "create",
+            "unite",
+            "subtract",
+            "intersect"
+          ],
+          "default": "create"
+        },
+        "target": {
+          "type": "string",
+          "description": "当前工作部件真实对象 tag 或唯一名称；先查询，不可使用列表序号。"
+        },
+        "name": {
+          "type": "string",
+          "description": "新特征名称。"
+        },
+        "dirx": {
+          "type": "number",
+          "description": "方向 X 分量。",
+          "default": 0
+        },
+        "diry": {
+          "type": "number",
+          "description": "方向 Y 分量。",
+          "default": 0
+        },
+        "dirz": {
+          "type": "number",
+          "description": "方向 Z 分量，不得全零。",
+          "default": 1
+        },
+        "start": {
+          "type": "number",
+          "description": "起始限值，部件单位。",
+          "default": 0
+        },
+        "end": {
+          "type": "number",
+          "description": "终止限值，应大于 start。",
+          "default": 1
+        },
+        "taper": {
+          "type": "number",
+          "description": "拔模角，度。",
+          "default": 0,
+          "minimum": -88.999,
+          "maximum": 88.999
+        },
+        "tol": {
+          "type": "number",
+          "description": "距离容差。",
+          "default": 0.01,
+          "exclusiveMinimum": 0
+        },
+        "angle_tol": {
+          "type": "number",
+          "description": "角度容差，度。",
+          "default": 0.5,
+          "exclusiveMinimum": 0
+        },
+        "allow_self_intersection": {
+          "type": "boolean",
+          "description": "允许截面自交，默认 false。",
+          "default": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "handler": "ProcessExtrudeDirection",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_revolve",
+    "description": "旋转几何段、草图或曲线 tag；保留原生 NX 参数特征。长度用部件单位，start/end 为度。例：sketch=\"123\",dirz=1,end=360。反例：轮廓跨轴或自交会失败并回滚。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "description": "按序创建几何段。未指定 sketch 时用模型绝对坐标；有 sketch 时用草图局部坐标。",
+          "items": {
+            "type": "object",
+            "description": "几何段定义；line 要 start/end，arc 要 start/mid/end，circle 要 center/radius，spline 要 points，fillet 要 curve_a/b 或 a_index/b_index 以及 center_hint/radius。",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "几何段类型。",
+                "enum": [
+                  "line",
+                  "arc",
+                  "circle",
+                  "spline",
+                  "fillet"
+                ]
+              },
+              "start": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "end": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "mid": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "center": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "radius": {
+                "type": "number",
+                "description": "圆/圆角半径，部件长度单位。",
+                "exclusiveMinimum": 0
+              },
+              "points": {
+                "type": "array",
+                "description": "样条通过点，不重复周期曲线首末点。",
+                "items": {
+                  "type": "array",
+                  "description": "坐标，2 或 3 个数；部件长度单位。",
+                  "items": {
+                    "type": "number",
+                    "description": "坐标分量。"
+                  },
+                  "minItems": 2,
+                  "maxItems": 3
+                },
+                "minItems": 2,
+                "maxItems": 1000
+              },
+              "degree": {
+                "type": "integer",
+                "description": "样条次数，默认 min(3,点数-1)。",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "periodic": {
+                "type": "boolean",
+                "description": "闭合周期样条，默认 false。",
+                "default": false
+              },
+              "alternate": {
+                "type": "boolean",
+                "description": "三点弧取另一解，默认 false。",
+                "default": false
+              },
+              "x_axis": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "y_axis": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "curve_a": {
+                "type": "string",
+                "description": "圆角第一条现有曲线 tag。"
+              },
+              "curve_b": {
+                "type": "string",
+                "description": "圆角第二条现有曲线 tag。"
+              },
+              "a_index": {
+                "type": "integer",
+                "description": "圆角第一条曲线在前面已创建 segments 的 0 起始索引。",
+                "minimum": 0
+              },
+              "b_index": {
+                "type": "integer",
+                "description": "圆角第二条曲线在前面已创建 segments 的 0 起始索引。",
+                "minimum": 0
+              },
+              "center_hint": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "trim": {
+                "type": "boolean",
+                "description": "圆角修剪两条源曲线，默认 true。",
+                "default": true
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "curves": {
+          "type": "array",
+          "description": "已有真实曲线 tag 列表。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件真实对象 tag 或唯一名称；先查询，不可使用列表序号。"
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "sketch": {
+          "type": "string",
+          "description": "当前工作部件真实对象 tag 或唯一名称；先查询，不可使用列表序号。"
+        },
+        "operation": {
+          "type": "string",
+          "description": "布尔模式，默认 create；其他模式必须给 target。",
+          "enum": [
+            "create",
+            "unite",
+            "subtract",
+            "intersect"
+          ],
+          "default": "create"
+        },
+        "target": {
+          "type": "string",
+          "description": "当前工作部件真实对象 tag 或唯一名称；先查询，不可使用列表序号。"
+        },
+        "name": {
+          "type": "string",
+          "description": "新特征名称。"
+        },
+        "px": {
+          "type": "number",
+          "description": "轴上一点模型 X。",
+          "default": 0
+        },
+        "py": {
+          "type": "number",
+          "description": "轴上一点模型 Y。",
+          "default": 0
+        },
+        "pz": {
+          "type": "number",
+          "description": "轴上一点模型 Z。",
+          "default": 0
+        },
+        "dirx": {
+          "type": "number",
+          "description": "轴向 X。",
+          "default": 0
+        },
+        "diry": {
+          "type": "number",
+          "description": "轴向 Y。",
+          "default": 0
+        },
+        "dirz": {
+          "type": "number",
+          "description": "轴向 Z，不得全零。",
+          "default": 1
+        },
+        "start": {
+          "type": "number",
+          "description": "起始角，度。",
+          "default": 0
+        },
+        "end": {
+          "type": "number",
+          "description": "终止角，度，必须大于 start。",
+          "default": 360
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "handler": "ProcessRevolve",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nx_pattern_points",
+    "description": "以模型参考原点和目标点列创建原生 GeneralPattern 特征阵列。坐标为模型绝对坐标，长度用部件单位。例：features=[\"123\"],points=[[20,0,0],[40,0,0]]。反例：不能给体 tag 冒充特征 tag；原点须与种子定位一致。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "features": {
+          "type": "array",
+          "description": "种子特征真实 tag 列表。",
+          "items": {
+            "type": "string",
+            "description": "当前工作部件真实对象 tag 或唯一名称；先查询，不可使用列表序号。"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "points": {
+          "type": "array",
+          "description": "目标位置坐标列表。",
+          "items": {
+            "type": "array",
+            "description": "坐标，2 或 3 个数；部件长度单位。",
+            "items": {
+              "type": "number",
+              "description": "坐标分量。"
+            },
+            "minItems": 2,
+            "maxItems": 3
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        },
+        "origin_x": {
+          "type": "number",
+          "description": "种子参考原点 X。",
+          "default": 0
+        },
+        "origin_y": {
+          "type": "number",
+          "description": "种子参考原点 Y。",
+          "default": 0
+        },
+        "origin_z": {
+          "type": "number",
+          "description": "种子参考原点 Z。",
+          "default": 0
+        },
+        "name": {
+          "type": "string",
+          "description": "新阵列名称。"
+        }
+      },
+      "required": [
+        "features",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "handler": "ProcessPatternPoints",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  }
+]

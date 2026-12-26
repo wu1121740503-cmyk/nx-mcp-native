@@ -7,7 +7,7 @@
 | 你的情况 | 操作 | 验收点 |
 |---|---|---|
 | 同一 NX 文件版本，换电脑、盘符或 Windows 用户 | 重新生成安装目录与客户端配置。每个用户有自己的 `%LOCALAPPDATA%` | `nx_locations`、`nx_status`、模板和一个小零件 |
-| NX 2512.1700 切换至 2612.1700 | 选 `2612.1700` 整套 DLL，将主桥放入对应 startup，切换用户目录的三个 DLL，更新客户端 env | 关闭其他版本，单独验证 2612 的桌面桥 |
+| NX 2512.1700 切换至 2612.1700 | 选 `2612.1700` 整套 DLL，将主桥放入对应 startup，切换用户目录的四个动态 DLL（含现场展开模块），更新客户端 env | 关闭其他版本，单独验证 2612 的桌面桥 |
 | 同一系列更换维护包，例如 2512 的另一文件版本 | 读取完整文件版本，用对应维护包的 UGOPEN 重编译 | 导出、依赖、启动、建模、保存及重开 |
 | NX 2406、2412、2506 等连续版本 | 核对 SDK 中的 Builder、枚举和导入库。按下文处理编译差异 | 按目标功能逐项确认授权与实际输出 |
 | NX 12 或更早的目录布局 | 先找实际的 ugraf.exe、SDK 和启动目录。调整脚本、Python 探测和模板定位 | 先连通主桥，再逐个恢复扩展 |
@@ -39,7 +39,7 @@ $nx = 'F:\Program Files\Siemens\Designcenter2612'
 | 主桥 | `NxMcpBridge.cpp` 的 `ufsta`、`StartBridge` 和 `DoNewPart` | 插件入口、启动目录、UF API、毫米模板、用户队列 |
 | 工程图与成形 | `NxStep.cpp` | 制图、BodyDes、DXF/DWG 设置文件和许可 |
 | 分析与分发 | `NxAnalyze.cpp` | NXOpen 头文件、Builder 方法、批处理路径、`ProcessTools` 导出 |
-| 草图、曲面与特征 | `Process*.cpp`、`ProcessCommon.h`、五份 JSON | 参数定义和 handler 对应、对象生命周期、更新失败撤销、版本特有枚举 |
+| 草图、曲面与特征 | `Process*.cpp`、`ProcessCommon.h`、六份 JSON | 参数定义和 handler 对应、对象生命周期、更新失败撤销、版本特有枚举 |
 
 分享版从运行中的 `ugraf.exe` 向上两级查找模板和 DXFDWG 配置，相对路径见 `NxPaths.h` 的调用处。若目标版本将可执行文件放在 `UGII`，请同时调整 `build.ps1` 和 `stage.ps1` 查找文件版本的路径、`load_locations` 的探测以及 C++ 相对路径。自定义模板时先用目标 NX 手动打开模板，确认单位和权限，再修改 `DoNewPart` 和 Python 显示的模板路径。
 
@@ -56,7 +56,7 @@ Get-Command cl.exe, link.exe, dumpbin.exe
 .\scripts\stage.ps1 -NxBase $nx -Destination ".\stage\$ver-trial"
 ```
 
-编译脚本分别生成四个 x64 DLL。主桥以 UF 接口启动，其他模块按需加载。本机 2612.1700 的 `NXString` 与 `NXException` 符号需要 `libnxopencppcore.lib`。脚本检测到该库时加入链接。新旧 SDK 的头文件、LIB 和运行时保持同一版本。若编译出现缺失头文件，先查目标 SDK 的实际文件名和包含链。只有自行维护且有权使用的适配头才传 `-ExtraInclude`。
+编译脚本分别生成五个 x64 DLL，包含 `NxUnfoldBtn.dll` 现场展开模块。主桥以 UF 接口启动，其他模块按需加载。本机 2612.1700 的 `NXString` 与 `NXException` 符号需要 `libnxopencppcore.lib`。脚本检测到该库时加入链接。新旧 SDK 的头文件、LIB 和运行时保持同一版本。若编译出现缺失头文件，先查目标 SDK 的实际文件名和包含链。只有自行维护且有权使用的适配头才传 `-ExtraInclude`。
 
 ```powershell
 Get-ChildItem "$nx\UGOPEN" -Filter 'libnxopencpp*.lib' | Select-Object Name
@@ -84,14 +84,14 @@ Get-ChildItem "$env:TEMP\NX-MCP-test\*.log" | Sort-Object LastWriteTime -Descend
 
 3. 查看日志中的 `finished` 和重开后的 1 实体、5 片体，同时核对 3 组无效输入均被拒绝。`run_journal.exe` 有时会在脚本报错后返回退出码 0，应以本次日志为准。
 4. 按[安装说明](../README.md)部署到测试机。检查 `bridge-native.log` 中的 `ufsta entered` 和 `bridge started`，运行 `check_mcp.py --live`。按绝对路径核对工作部件，在副本执行[曲面示例](EXAMPLES.zh-CN.md)，保存、重开后重新查询 tag 并做 `nx_body_check`。
-5. 记录目标版本、模块许可、构建哈希、工具数、成功和失败的具体命令。将四个 DLL、Python 和五份 JSON 作为同一套发布。回退时恢复原套件。
+5. 记录目标版本、模块许可、构建哈希、工具数、成功和失败的具体命令。将五个 DLL、所有 Python 模块、六份 JSON、API 索引和展开配置作为同一套发布。2.3 的分层验收脚本与边界见[升级报告](UPGRADE_2.3.zh-CN.md)。回退时恢复原套件。
 
 ## 常见现象
 
 | 现象 | 排查步骤 |
 |---|---|
 | 客户端启动后一直等待 | stdio 等待 JSON-RPC 输入属于正常状态。用检查脚本启动子进程，确保通知 `notifications/initialized` 跳过读响应 |
-| 只看到 96 个工具 | 核对客户端实际启动脚本，更新三份 Python 和五份定义，重启 MCP 进程并刷新工具列表 |
+| 工具数少于 155 个规范工具 | 核对客户端实际启动脚本，更新完整 Python 模块和六份定义，重启 MCP 进程并刷新工具列表；用户扩展另计 |
 | `nx_locations` 成功，`nx_status` 超时 | 查看目标进程是否空闲、启动桥是否装对、当前账号是否相同。超时后先查特征再决定是否重试写操作 |
 | `Cannot load NxProcessTools.dll` | 核对用户目录根级 DLL、架构、文件版本和依赖。`Unknown process-tool handler` 则重点核对定义与导出 |
 | 新建失败或 DWG 导出失败 | 检查实际模板与 `DXFDWG\dxfdwg.def`。确认工作目录可写、路径能被当前系统编码表示 |

@@ -64,6 +64,163 @@
         },
         "name": {
           "type": "string"
+        },
+        "segments": {
+          "type": "array",
+          "description": "按序创建几何段。未指定 sketch 时用模型绝对坐标；有 sketch 时用草图局部坐标。",
+          "items": {
+            "type": "object",
+            "description": "几何段定义；line 要 start/end，arc 要 start/mid/end，circle 要 center/radius，spline 要 points，fillet 要 curve_a/b 或 a_index/b_index 以及 center_hint/radius。",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "几何段类型。",
+                "enum": [
+                  "line",
+                  "arc",
+                  "circle",
+                  "spline",
+                  "fillet"
+                ]
+              },
+              "start": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "end": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "mid": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "center": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "radius": {
+                "type": "number",
+                "description": "圆/圆角半径，部件长度单位。",
+                "exclusiveMinimum": 0
+              },
+              "points": {
+                "type": "array",
+                "description": "样条通过点，不重复周期曲线首末点。",
+                "items": {
+                  "type": "array",
+                  "description": "坐标，2 或 3 个数；部件长度单位。",
+                  "items": {
+                    "type": "number",
+                    "description": "坐标分量。"
+                  },
+                  "minItems": 2,
+                  "maxItems": 3
+                },
+                "minItems": 2,
+                "maxItems": 1000
+              },
+              "degree": {
+                "type": "integer",
+                "description": "样条次数，默认 min(3,点数-1)。",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "periodic": {
+                "type": "boolean",
+                "description": "闭合周期样条，默认 false。",
+                "default": false
+              },
+              "alternate": {
+                "type": "boolean",
+                "description": "三点弧取另一解，默认 false。",
+                "default": false
+              },
+              "x_axis": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "y_axis": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "curve_a": {
+                "type": "string",
+                "description": "圆角第一条现有曲线 tag。"
+              },
+              "curve_b": {
+                "type": "string",
+                "description": "圆角第二条现有曲线 tag。"
+              },
+              "a_index": {
+                "type": "integer",
+                "description": "圆角第一条曲线在前面已创建 segments 的 0 起始索引。",
+                "minimum": 0
+              },
+              "b_index": {
+                "type": "integer",
+                "description": "圆角第二条曲线在前面已创建 segments 的 0 起始索引。",
+                "minimum": 0
+              },
+              "center_hint": {
+                "type": "array",
+                "description": "坐标，2 或 3 个数；部件长度单位。",
+                "items": {
+                  "type": "number",
+                  "description": "坐标分量。"
+                },
+                "minItems": 2,
+                "maxItems": 3
+              },
+              "trim": {
+                "type": "boolean",
+                "description": "圆角修剪两条源曲线，默认 true。",
+                "default": true
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 512
         }
       },
       "additionalProperties": false

@@ -12,8 +12,8 @@ SOURCE = os.path.join(BASE, "src", "native")
 
 def _load_tools():
     definitions = []
-    for family in ("sketch", "surface", "inspect", "feature", "pattern"):
-        path = os.path.join(SOURCE, "process_%s_tools.json" % family)
+    from pathlib import Path
+    for path in sorted(Path(SOURCE).glob("process_*_tools.json")):
         with open(path, encoding="utf-8-sig") as stream:
             definitions.extend(json.load(stream))
     names = [tool["name"] for tool in definitions]
@@ -85,7 +85,7 @@ def call_process_tool(name, arguments):
         payload = ("\n".join(lines) + "\n").encode("utf-8")
         if len(payload) > 1024 * 1024:
             raise ValueError("Process-tool arguments exceed 1 MiB")
-        request_dir = os.path.join(BASE, "process-requests")
+        request_dir = os.path.join(bridge.BASE, "process-requests")
         os.makedirs(request_dir, exist_ok=True)
         payload_path = os.path.join(request_dir, uuid.uuid4().hex + ".txt")
         with open(payload_path, "xb") as stream:

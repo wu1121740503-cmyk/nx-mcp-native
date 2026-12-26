@@ -18,7 +18,9 @@ mcporter --config .\config\mcporter.local.json list nx --schema
 mcporter --config .\config\mcporter.local.json call nx.nx_status --output json
 ```
 
-`nx_locations` 读取配置缓存。`nx_rediscover` 重新写入本机缓存。多版本机器请用客户端环境变量 `NX_MCP_NX_BASE` 指定安装根目录。运行目录保留五份 `process_*_tools.json` 和三份 Python 文件，然后重启服务刷新工具列表。
+`nx_locations` 读取配置缓存。`nx_rediscover` 重新写入本机缓存。多版本机器请用客户端环境变量 `NX_MCP_NX_BASE` 指定安装根目录。运行目录保留六份 `process_*_tools.json`、所有随包 Python 模块与 API 索引，然后重启服务刷新工具列表。完整客户端格式与中文规则见 [mcp_agent_config](../mcp_agent_config/README_中文.md)。
+
+`initialize` 返回中文建模 `instructions`。工具调用在 MCP `structuredContent` 和 JSON 文本中提供同一 `{ok,data,meta,error}` 封装；检查 `ok` 后读取 `data`，失败时读取 `error.hint`，不要再解析旧拼接键或顶层 `connected`。
 
 ## English
 
@@ -31,7 +33,9 @@ The staged `mcp.local.json` contains the resolved interpreter, user runtime and 
 | mcporter | Save the generated JSON as `config/mcporter.local.json` and run the two commands above from the repository root. | Inspect tool schemas and bridge status. |
 | Custom client | Exchange one UTF-8 JSON message per line over stdio. Match replies by ID. Send `tools/list` after the initialized notification. | See [check_mcp.py](../scripts/check_mcp.py). |
 
-`nx_locations` reads the path cache. `nx_rediscover` regenerates it. Set the server environment variable `NX_MCP_NX_BASE` to select an installation explicitly. Keep all five `process_*_tools.json` files with the three Python modules. Restart the server to refresh discovery.
+`nx_locations` reads the path cache. `nx_rediscover` regenerates it. Set the server environment variable `NX_MCP_NX_BASE` to select an installation explicitly. Keep all six `process_*_tools.json` files, all shipped Python modules and the API index. Restart the server to refresh discovery. The [client configuration package](../mcp_agent_config/README_中文.md) contains client-specific formats and Chinese modeling rules.
+
+`initialize` returns modeling `instructions`. Tool calls provide the same `{ok,data,meta,error}` envelope in MCP `structuredContent` and JSON text. Check `ok`, read results under `data`, and use `error.hint` on failure. Do not parse the legacy joined keys or a top-level `connected` field.
 
 ## 示例与边界 · Examples and scope
 
