@@ -82,19 +82,38 @@ python -B .\scripts\check_mcp.py --server "$env:LOCALAPPDATA\nx-mcp\nx_mcp_serve
 | `examples/` | Ordered MCP requests |
 | `docs/` | Version guides, examples, parameter index, validation and sharing notes |
 
-```text
-MCP client → nx_mcp_server.py → nx_bridge_client.py → %LOCALAPPDATA%\nx-mcp\queue
-                                                       ↓
-                                              NxMcpBridge.dll  (ufsta)
-                                                ├─ NxStep.dll
-                                                └─ NxAnalyze.dll → NxProcessTools.dll
+```mermaid
+flowchart TB
+    subgraph OUT["Out of process"]
+        C["MCP client<br>AI clients speaking MCP · JSON-RPC 2.0"]
+        S["nx_mcp_server.py<br>155-tool registry · path cache"]
+        Q[("Per-user file queue<br>LOCALAPPDATA nx-mcp/queue<br>command and result paired by ID")]
+        C -->|"tool call request"| S
+        S -->|"serialize request to command file"| Q
+        Q -->|"standardized result"| S
+    end
+    subgraph IN["NX main process · NX session"]
+        B["NxMcpBridge.dll<br>loaded from UGII startup with NX, polled on the UI thread"]
+        P["Parse command<br>resolve target DLL and export"]
+        L["LoadLibrary<br>dynamically load business DLL"]
+        H["SEH guard<br>__try / __except intercepts 0xC0000005"]
+        Z["Business layer<br>NxStep.dll · NxAnalyze.dll<br>NxProcessTools.dll · NxUnfoldBtn.dll"]
+        U["In-process UFUN / NXOpen calls<br>parts and geometry"]
+        W["Write result file"]
+        F["FreeLibrary release<br>DLL can be replaced, no NX restart"]
+        B --> P --> L --> H --> Z --> U
+        Z --> W --> F
+        F -.->|"reload on next call after update"| L
+    end
+    Q -->|"periodic scan on UI thread"| B
+    W ==>|"read execution result"| Q
 ```
 
 <p align="center">
-  <img src="docs/images/nx-mcp-architecture.jpg" width="520" alt="NX MCP architecture: an out-of-process MCP client and Python server connect through a per-user file queue to the startup bridge inside the NX process, with dynamically loaded business DLLs, SEH protection and FreeLibrary hot release.">
+  <img src="https://raw.githubusercontent.com/wu1121740503-cmyk/nx-mcp-native/main/docs/images/nx-mcp-architecture.jpg" width="520" alt="NX MCP architecture: an out-of-process MCP client and Python server connect through a per-user file queue to the startup bridge inside the NX process, with dynamically loaded business DLLs, SEH protection and FreeLibrary hot release.">
 </p>
 
-Architecture diagram: the out-of-process MCP client and Python server reach the in-process startup bridge through a per-user file queue; business DLLs load dynamically (LoadLibrary) and release after the call (FreeLibrary), so a rebuilt DLL replaces the old one without restarting NX. The tool count shown is the earlier 96-tool snapshot; the registry now lists 155 canonical tools.
+Original hand-drawn architecture: the out-of-process MCP client and Python server reach the in-process startup bridge through a per-user file queue; business DLLs load dynamically (LoadLibrary) and release after the call (FreeLibrary), so a rebuilt DLL replaces the old one without restarting NX. The tool count shown is the earlier 96-tool snapshot; the registry now lists 155 canonical tools.
 
 `tools/list` works offline. `nx_locations` exposes the server's path cache. All tools return `{ok,data,meta,error}`. A successful `nx_status` round trip has `ok=true`, `data.connected=true` and `data.bridge="cpp_native"`. Resolve tags again after reopening a part.
 
