@@ -84,20 +84,28 @@ python -B .\scripts\check_mcp.py --server "$env:LOCALAPPDATA\nx-mcp\nx_mcp_serve
 
 ```mermaid
 flowchart LR
-    subgraph OUT["Out of process"]
-        C["MCP client<br>JSON-RPC 2.0"] -->|"tool call"| S["nx_mcp_server.py<br>155-tool registry"]
-        S -->|"command file"| Q[("Per-user file queue<br>command/result paired by ID")]
+    subgraph OUT["Out of process · Python stdio"]
+        C["MCP client<br>JSON-RPC 2.0"] --> S["nx_mcp_server.py<br>155-tool registry"]
+        S --> D{"dispatch"}
+        D -->|"API search"| A["Local SQLite index<br>never enters NX"]
+        D -->|"user extensions · 2s hot reload"| X["JSON + Python handler"]
+        D -->|"modeling / query"| LK["Model lock + UndoMark transaction<br>rollback on failure"]
+        D -->|"controlled execution"| E["prepare → confirm → execute<br>permission tiers · audit"]
     end
     subgraph IN["NX main process"]
-        B["NxMcpBridge.dll<br>loaded from startup · UI-thread polling"] --> P["Parse command + LoadLibrary<br>load business DLL"]
-        P --> H["SEH guard<br>intercepts 0xC0000005"]
-        H --> Z["Business layer: NxStep · NxAnalyze<br>NxProcessTools · NxUnfoldBtn"]
-        Z --> U["In-process UFUN / NXOpen"]
-        U --> W["Write result + FreeLibrary<br>DLL replaceable · no restart"]
-        W -.->|"reload new build on next call"| P
+        B["NxMcpBridge.dll<br>loaded from startup · 50ms UI-thread timer"] --> P{"parse command"}
+        P -->|"basic modeling · 60 Do* commands"| U1["UF calls inside the bridge"]
+        P -->|"process / analysis / dress-up"| L["LoadLibrary + SEH guard<br>intercepts 0xC0000005"] --> Z["NxAnalyze → ProcessTools → handler<br>NxStep · NxProcessTools · NxUnfoldBtn"]
+        Z --> U2["In-process NXOpen / UFUN"]
     end
-    Q -->|"periodic UI-thread scan"| B
-    W ==>|"execution result"| Q
+    LK -->|"command file · per-user file queue"| B
+    E -.->|"separate NX batch process<br>not inside the NX main process"| X2["run_journal subprocess"]
+    X -.-> E
+    U1 --> W["Write result"]
+    U2 --> W
+    W --> F["FreeLibrary · DLL replaceable, no restart"]
+    F -.->|"reload new build on next call"| L
+    W ==>|"result · {ok,data,meta,error}"| S
 ```
 
 `tools/list` works offline. `nx_locations` exposes the server's path cache. All tools return `{ok,data,meta,error}`. A successful `nx_status` round trip has `ok=true`, `data.connected=true` and `data.bridge="cpp_native"`. Resolve tags again after reopening a part.
