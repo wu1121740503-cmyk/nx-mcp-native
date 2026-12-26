@@ -110,6 +110,8 @@ flowchart LR
     W ==>|"执行结果 · {ok,data,meta,error}"| S
 ```
 
+完整版逻辑图与分层说明见[架构逻辑图](docs/ARCHITECTURE.zh-CN.md)。
+
 `tools/list` 可在 NX 关闭时运行。`nx_locations` 读取 Python 端的路径缓存。所有工具使用 `{ok,data,meta,error}` 返回；`nx_status` 会实际往返 NX，成功时 `ok=true`，且 `data.connected=true`、`data.bridge="cpp_native"`。建模命令以当前 NX 工作部件为目标。参数里的 tag 随会话变化，重新打开部件后请重新查询。
 
 ## 使用边界与回退

@@ -1,6 +1,6 @@
 # Vision and roadmap
 
-[简体中文](ROADMAP.zh-CN.md) · [English guide](../README.en.md) · [Architecture diagram](images/nx-mcp-architecture.jpg)
+[简体中文](ROADMAP.zh-CN.md) · [English guide](../README.en.md) · [Architecture diagrams](ARCHITECTURE.en.md)
 
 ## Core thesis
 

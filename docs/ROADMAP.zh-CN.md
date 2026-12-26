@@ -1,6 +1,6 @@
 # 愿景与路线图
 
-[English](ROADMAP.en.md) · [中文指南](../README.md) · [架构图](images/nx-mcp-architecture.jpg)
+[English](ROADMAP.en.md) · [中文指南](../README.md) · [架构逻辑图](ARCHITECTURE.zh-CN.md)
 
 ## 核心判断
 

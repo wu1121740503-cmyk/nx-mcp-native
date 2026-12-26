@@ -108,6 +108,8 @@ flowchart LR
     W ==>|"result · {ok,data,meta,error}"| S
 ```
 
+See [architecture diagrams](docs/ARCHITECTURE.en.md) for the full logic and layer notes.
+
 `tools/list` works offline. `nx_locations` exposes the server's path cache. All tools return `{ok,data,meta,error}`. A successful `nx_status` round trip has `ok=true`, `data.connected=true` and `data.bridge="cpp_native"`. Resolve tags again after reopening a part.
 
 ## Operating notes
