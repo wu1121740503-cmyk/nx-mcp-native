@@ -5,7 +5,7 @@
 [![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)](docs/VERSIONS.zh-CN.md)
 [![MCP tools](https://img.shields.io/badge/MCP%20tools-155-8A2BE2)](docs/TOOLS.md)
 
-> **GitHub 公开版说明：** 随包检索库仅含项目文档与 FAQ。NXOpen/UF 签名须在本机导入参考资料；现场 `nx_unfold` 另需测厚模块。先阅读[公开发行与依赖说明](docs/PUBLIC_DISTRIBUTION.zh-CN.md)。[中文发布说明](RELEASE_NOTES_v2.3.0.md) · [English release notes](RELEASE_NOTES_v2.3.0.en.md)。
+> **GitHub 公开版说明：** 随包检索库仅含项目文档与 FAQ。NXOpen/UF 签名须在本机导入参考资料；现场 `nx_unfold` 另需测厚模块。先阅读[公开发行与依赖说明](docs/PUBLIC_DISTRIBUTION.zh-CN.md)。[中文发布说明](RELEASE_NOTES_v3.0.1.md) · [English release notes](RELEASE_NOTES_v3.0.1.en.md)。
 
 从源码构建时，先运行 `python -B scripts/build_api_index.py --patterns-only` 生成项目模式库，再运行下文的 build/stage。若需完整 API 签名，按导入说明先使用自己的参考资料建库。预构建公开安装包已附项目模式库。
 
@@ -21,11 +21,13 @@ Windows x64 · MCP stdio · 155 canonical tools · [English installation and NX 
 
 [客户端配置指南](docs/CLIENTS.md)提供 Codex、通用 JSON 和 mcporter 的接入方法。第一次使用可以按[请求样例](examples/surface.json)依次创建四个点并检查生成的曲面。
 
+3.0.1 引入渐进披露（`tools/list` 初始只暴露 12 个 L0 工具，其余按 14 个域组用 `nx_tools_load` 按需加载）、前台可见安全门（写操作要求 NX 窗口前台可见，`dry_run`、`nx_batch` 写入与 `nx_job` 写任务被拒绝）和 Skill 包契约与验收门，并在 NX2612 前台会话完成 5/5 实机建模验收。[3.0.1 发布说明](RELEASE_NOTES_v3.0.1.md) · [实机验收卡](docs/LIVE_ACCEPTANCE_CARD.md) · [更新日志](CHANGELOG.md)
+
 2.3.0 增加统一 JSON 返回、155 个规范工具的注解和参数说明、7 类只读查询、事务/撤销/异步进度、无限用户扩展热加载、细选边与 Builder 特征族、正式展开/压死边入口和中文客户端配置。[2.3 升级与实测](docs/UPGRADE_2.3.zh-CN.md) · [中文配置包](mcp_agent_config/README_中文.md) · [受控执行与本地检索](docs/EXECUTION_SEARCH.md)
 
 ## 快速开始
 
-1. 从 [Releases](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases) 下载与本机 NX 文件版本一致的 `nx-mcp-v2.3.0-nx<版本>-win-x64.zip`，用附件中的 SHA-256 校验和核对后解压到可写目录（如 `C:\NX-MCP`）
+1. 从 [Releases](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases) 下载与本机 NX 文件版本一致的 `nx-mcp-v3.0.1-nx<版本>-win-x64.zip`，用附件中的 SHA-256 校验和核对后解压到可写目录（如 `C:\NX-MCP`）
 2. 在包含 README 的目录打开 PowerShell，执行 `.\scripts\stage.ps1 -NxBase "<NX 安装根目录>"`，把 `stage\<版本>` 生成的五个 DLL、Python 模块与配置按[安装表格](#安装与升级)复制到位
 3. 把生成的 `mcp.local.json` 中 `mcpServers.nx` 合并进客户端配置；启动 NX 后先用上方只读请求验证连接，再调用 `nx_doctor` 自检。常见客户端的现成配置与技能包见[中文配置包](mcp_agent_config/README_中文.md)，曲面示例见[示例](docs/EXAMPLES.zh-CN.md)
 

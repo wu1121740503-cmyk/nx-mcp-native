@@ -49,6 +49,12 @@ class ExecutionTests(unittest.TestCase):
         self.assertTrue(response["ok"], response)
         self.assertEqual(response["result"]["return"], {"中文": [1, 2]})
 
+    def test_dry_run_is_rejected_before_a_plan_is_created(self):
+        response = execution.call_execution_tool({"code": "return args", "dry_run": True}, {})
+        self.assertFalse(response["ok"])
+        self.assertIn("dry_run", response["error"]["message"])
+        self.assertFalse(any(path.is_dir() for path in self.store.iterdir()))
+
     def test_permission_review(self):
         for code, level in (("workPart.Points.CreatePoint(None)", "readonly"),
                             ("workPart.SaveAs('x.prt')", "write"), ("import os", "readonly")):
@@ -58,7 +64,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_confirmation_and_actor_required(self):
         plan = self.prepare()
-        for arguments in ({"confirmation": "REDACTED_CONSUMED_TEST_TOKEN"}, {"confirmed_by": ""}):
+        for arguments in ({"confirmation": "wrong"}, {"confirmed_by": ""}):
             self.assertFalse(self.execute(plan, **arguments)["ok"])
 
     def test_source_tampering_is_rejected(self):

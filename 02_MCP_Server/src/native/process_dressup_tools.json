@@ -1128,12 +1128,7 @@
         "end_type": {
           "type": "string",
           "description": "压筋端部形式，默认 formed 封闭成形端。",
-          "enum": [
-            "formed",
-            "punched",
-            "lanced",
-            "tapered"
-          ],
+          "enum": ["formed", "punched", "lanced", "tapered"],
           "default": "formed"
         },
         "punched_width": {

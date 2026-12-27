@@ -5,7 +5,7 @@
 [![Siemens NX](https://img.shields.io/badge/Siemens%20NX-2512%20%C2%B7%202612-009999)](docs/VERSIONS.en.md)
 [![MCP tools](https://img.shields.io/badge/MCP%20tools-155-8A2BE2)](docs/TOOLS.md)
 
-> **Public distribution:** the bundled search index contains project patterns only. Import local references for NXOpen/UF signatures. The field `nx_unfold` tool also needs a site thickness-measurement module. Read [distribution and dependency notes](docs/PUBLIC_DISTRIBUTION.en.md). [Release notes](RELEASE_NOTES_v2.3.0.en.md) · [中文发布说明](RELEASE_NOTES_v2.3.0.md).
+> **Public distribution:** the bundled search index contains project patterns only. Import local references for NXOpen/UF signatures. The field `nx_unfold` tool also needs a site thickness-measurement module. Read [distribution and dependency notes](docs/PUBLIC_DISTRIBUTION.en.md). [Release notes](RELEASE_NOTES_v3.0.1.en.md) · [中文发布说明](RELEASE_NOTES_v3.0.1.md).
 
 For a source checkout, run `python -B scripts/build_api_index.py --patterns-only` before build/stage to create the project index. Import your local references first if complete API signatures are needed. Public prebuilt packages already include the project-only index.
 
@@ -19,11 +19,13 @@ Connect a desktop MCP client to a local Windows NX session. Inspect the work par
 
 The [client guide](docs/CLIENTS.md) covers Codex, generic JSON and mcporter. The [sample sequence](examples/surface.json) creates four points and checks the resulting surface.
 
+Version 3.0.1 adds progressive disclosure (`tools/list` initially exposes only 12 L0 tools; the rest load on demand by 14 domain groups through `nx_tools_load`), a foreground write gate (writes require the NX window to be visible in the foreground; `dry_run`, `nx_batch` writes and `nx_job` write jobs are rejected) and a skill package contract with an acceptance gate, and completes a 5/5 live modeling acceptance in an NX2612 foreground session. See the [3.0.1 release notes](RELEASE_NOTES_v3.0.1.en.md), the [live acceptance card](docs/LIVE_ACCEPTANCE_CARD.md) and the [changelog](CHANGELOG.md).
+
 Version 2.3 adds the uniform JSON envelope, read-only model queries, transactions, undo, asynchronous progress, user extensions and selected-edge Builder features. See [2.3 scope and measured results](docs/UPGRADE_2.3.zh-CN.md), [Chinese client configurations](mcp_agent_config/README_中文.md) and the [controlled execution contract](docs/EXECUTION_SEARCH.md).
 
 ## Quick start
 
-1. Download the `nx-mcp-v2.3.0-nx<version>-win-x64.zip` matching your NX file version from [Releases](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases), verify it against the attached SHA-256 sums, and extract it to a writable folder such as `C:\NX-MCP`.
+1. Download the `nx-mcp-v3.0.1-nx<version>-win-x64.zip` matching your NX file version from [Releases](https://github.com/wu1121740503-cmyk/nx-mcp-native/releases), verify it against the attached SHA-256 sums, and extract it to a writable folder such as `C:\NX-MCP`.
 2. Open PowerShell in the folder containing README.md and run `.\scripts\stage.ps1 -NxBase "<NX root>"`. Copy the five DLLs, Python modules and configuration generated under `stage\<version>` following the [installation table](#install-or-upgrade).
 3. Merge the `mcpServers.nx` entry from the generated `mcp.local.json` into your client configuration. Start NX, verify the connection with the read-only prompt above, then run `nx_doctor` for a self-check. Ready-made client configurations and skill packages live in [mcp_agent_config](mcp_agent_config/README_中文.md); see the [first surface example](docs/EXAMPLES.en.md).
 

@@ -19,7 +19,7 @@ STORE = Path(os.environ.get("NX_MCP_EXECUTION_DIR", str(Path(bridge.BASE) / "exe
 LEVELS = {"readonly": 0, "write": 1, "save": 2}
 TOOL = {
     "name": "nx_run_journal",
-    "description": "受控通用 NXOpen Python 执行入口。先 action=prepare 提交代码、args、permission，展示绑定代码与目标的计划。必须取得用户对计划的确认，再 action=execute 提交 approval_id、confirmation、confirmed_by，禁止助手自行确认。支持顶层 return 返回 JSON、脚本 result 和 entry_point(args)。readonly 成功后撤销，write 保留成功建模，save 可保存。所有执行前创建 UndoMark，异常回滚。timeout 为 Python 截止时间，原生调用返回后生效。dry_run 在独立 NX 中试跑磁盘副本。action=result/audit 查询结果与审计。",
+    "description": "受控通用 NXOpen Python 执行入口。先 action=prepare 提交代码、args、permission，展示绑定代码与目标的计划。必须取得用户对计划的确认，再 action=execute 提交 approval_id、confirmation、confirmed_by，禁止助手自行确认。支持顶层 return 返回 JSON、脚本 result 和 entry_point(args)。readonly 成功后撤销，write 保留成功建模，save 可保存。所有执行前创建 UndoMark，异常回滚。timeout 为 Python 截止时间，原生调用返回后生效。dry_run 当前禁用，写操作只在前台 NX 中执行。action=result/audit 查询结果与审计。",
     "inputSchema": {"type": "object", "additionalProperties": False, "properties": {
         "action": {"type": "string", "enum": ["prepare", "execute", "result", "audit"], "default": "prepare"},
         "code": {"type": "string"}, "file": {"type": "string"},
@@ -30,7 +30,7 @@ TOOL = {
         "save_path": {"type": "string", "description": "save 等级下执行成功后的 SaveAs 目标，须为新 .prt 文件"},
         "timeout": {"type": "number", "exclusiveMinimum": 0, "maximum": 3600, "default": 30},
         "wait": {"type": "integer", "minimum": 1, "maximum": 3700, "description": "调用等待上限，兼容原 wait 字段"},
-        "dry_run": {"type": "boolean", "default": False},
+        "dry_run": {"type": "boolean", "default": False, "description": "必须为 false；独立 NX/副本试跑被实时可见执行规则禁用。"},
         "approval_id": {"type": "string"}, "confirmation": {"type": "string"},
         "confirmed_by": {"type": "string", "description": "确认者标识，由调用方如实提供并写审计"},
         "run_id": {"type": "string"},
@@ -131,6 +131,8 @@ def _prepare(arguments, locations):
             raise ValueError("save_path requires save permission and a new absolute .prt path with an existing parent")
     target = _context()
     dry_run = arguments.get("dry_run", False)
+    if dry_run:
+        raise ValueError("dry_run 已按实时可见建模规则禁用；请在前台 NX 会话中逐步执行")
     part = arguments.get("part") or target.get("path")
     if arguments.get("part") and not dry_run and os.path.normcase(os.path.abspath(part)) != os.path.normcase(target.get("path") or ""):
         raise ValueError("Live execution part must match the NX work part")
@@ -205,6 +207,8 @@ def _execute(arguments):
             if row is None or row[0] != "prepared":
                 raise ValueError("Approval is missing or already consumed. Query result before preparing a new run.")
             plan = json.loads(row[1])
+            if plan.get("dry_run"):
+                raise ValueError("dry_run 已按实时可见建模规则禁用；请在前台 NX 会话中逐步执行")
             if arguments.get("confirmation") != plan["confirmation"] or not arguments.get("confirmed_by", "").strip():
                 raise ValueError("Provide the exact plan confirmation and confirmed_by")
             if time.time() > plan["expires_at"]:
@@ -318,6 +322,8 @@ def call_execution_tool(arguments, locations):
             raise ValueError("args must be a JSON object or array")
         json.dumps(arguments.get("args", {}), allow_nan=False)
         action = arguments.get("action", "prepare")
+        if arguments.get("dry_run", False):
+            raise ValueError("dry_run 已按实时可见建模规则禁用；请在前台 NX 会话中逐步执行")
         if action == "prepare":
             result = _prepare(arguments, locations)
         elif action == "execute":

@@ -1,0 +1,58 @@
+{
+  "name": "nx_skill_edge_blend",
+  "description": "变半径外观圆角 skill：基于 EdgeBlendBuilder 的分组半径与控制点，遵循模板骨架 main(args)、UndoMark、读回与 body_check。",
+  "intent": "外观圆角, 变半径圆角, EdgeBlendBuilder, blend, fillet, 圆角",
+  "keywords": ["edge blend", "variable radius", "外观", "精修"],
+  "file": "edge_blend.py",
+  "entry_point": "main",
+  "permission": "write",
+  "timeout": 30,
+  "version": "draft",
+  "status": "draft",
+  "inputSchema": {
+    "type": "object",
+    "required": ["body_tag", "edge_tags", "radii"],
+    "additionalProperties": false,
+    "properties": {
+      "body_tag": {"type": "string", "description": "目标体 tag，先 nx_bodies 查询"},
+      "edge_tags": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "真实边 tag 列表，先 nx_edges 查询"},
+      "radii": {"type": "array", "minItems": 1, "items": {"type": "number"}, "description": "与 edge_tags 对应的半径，工作部件单位"},
+      "name": {"type": "string", "default": "外观圆角", "description": "新特征名称"}
+    }
+  },
+  "preconditions": [
+    {
+      "description": "目标体必须存在且为 solid",
+      "nx_query": "bodies",
+      "assert": "any(item.tag == args.body_tag and item.type == 'solid' for item in data.items)"
+    }
+  ],
+  "postconditions": [
+    {"description": "新特征存在", "check": "feature_exists", "feature_name": "外观圆角"},
+    {"description": "体检查无错误", "check": "body_check"},
+    {"description": "边数量变化（允许减少）", "check": "edge_count", "max": 10000}
+  ],
+  "golden_cases": [
+    {
+      "id": "positive_block_blend",
+      "description": "长方体单边半径圆角，期望成功",
+      "args": {"body_tag": "<runtime-query>", "edge_tags": ["<runtime-query>"], "radii": [2.0], "name": "外观圆角"},
+      "expect_ok": true
+    },
+    {
+      "id": "negative_bad_radius",
+      "description": "半径为零应被拒绝并回滚",
+      "args": {"body_tag": "<runtime-query>", "edge_tags": ["<runtime-query>"], "radii": [0.0], "name": "外观圆角"},
+      "expect_ok": false,
+      "expect_error_code": "INVALID_RADIUS"
+    }
+  ],
+  "applies_to": {
+    "nx_versions": ["NX2512", "NX2612"],
+    "licenses": ["NXOpen"],
+    "materials": [],
+    "topology": "单一实体，边 tag 现场查询有效"
+  },
+  "fallback": "nx_run_journal",
+  "template": "examples/skills/edge_blend.py"
+}

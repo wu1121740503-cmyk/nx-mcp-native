@@ -4,108 +4,29 @@
     "description": "对一个或多个 NX 特征创建关联阵列。type=rectangular 或 circular。矩形 count_x/count_y 表示各方向实例数，pitch_x/pitch_y 表示相邻间距，默认沿模型 X/Y。圆形 count 表示总实例数（包含种子体），angle 为完整阵列角度，默认绕中心 Z 轴。",
     "inputSchema": {
       "type": "object",
-      "required": [
-        "features"
-      ],
+      "required": ["features"],
       "properties": {
-        "features": {
-          "type": "string",
-          "minLength": 1,
-          "description": "逗号分隔的 NX 特征 tag"
-        },
-        "type": {
-          "type": "string",
-          "enum": [
-            "rectangular",
-            "circular"
-          ],
-          "default": "rectangular"
-        },
-        "count_x": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000,
-          "default": 2
-        },
-        "count_y": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000,
-          "default": 1
-        },
-        "pitch_x": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "default": 10
-        },
-        "pitch_y": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "default": 10
-        },
-        "x_dir_x": {
-          "type": "number",
-          "default": 1
-        },
-        "x_dir_y": {
-          "type": "number",
-          "default": 0
-        },
-        "x_dir_z": {
-          "type": "number",
-          "default": 0
-        },
-        "y_dir_x": {
-          "type": "number",
-          "default": 0
-        },
-        "y_dir_y": {
-          "type": "number",
-          "default": 1
-        },
-        "y_dir_z": {
-          "type": "number",
-          "default": 0
-        },
-        "count": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000,
-          "default": 6
-        },
-        "angle": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 360,
-          "default": 360
-        },
-        "center_x": {
-          "type": "number",
-          "default": 0
-        },
-        "center_y": {
-          "type": "number",
-          "default": 0
-        },
-        "center_z": {
-          "type": "number",
-          "default": 0
-        },
-        "axis_x": {
-          "type": "number",
-          "default": 0
-        },
-        "axis_y": {
-          "type": "number",
-          "default": 0
-        },
-        "axis_z": {
-          "type": "number",
-          "default": 1
-        },
-        "name": {
-          "type": "string"
-        }
+        "features": {"type": "string", "minLength": 1, "description": "逗号分隔的 NX 特征 tag"},
+        "type": {"type": "string", "enum": ["rectangular", "circular"], "default": "rectangular"},
+        "count_x": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 2},
+        "count_y": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 1},
+        "pitch_x": {"type": "number", "exclusiveMinimum": 0, "default": 10},
+        "pitch_y": {"type": "number", "exclusiveMinimum": 0, "default": 10},
+        "x_dir_x": {"type": "number", "default": 1},
+        "x_dir_y": {"type": "number", "default": 0},
+        "x_dir_z": {"type": "number", "default": 0},
+        "y_dir_x": {"type": "number", "default": 0},
+        "y_dir_y": {"type": "number", "default": 1},
+        "y_dir_z": {"type": "number", "default": 0},
+        "count": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 6},
+        "angle": {"type": "number", "exclusiveMinimum": 0, "maximum": 360, "default": 360},
+        "center_x": {"type": "number", "default": 0},
+        "center_y": {"type": "number", "default": 0},
+        "center_z": {"type": "number", "default": 0},
+        "axis_x": {"type": "number", "default": 0},
+        "axis_y": {"type": "number", "default": 0},
+        "axis_z": {"type": "number", "default": 1},
+        "name": {"type": "string"}
       },
       "additionalProperties": false
     },
@@ -116,108 +37,29 @@
     "description": "对一个实体或片体创建关联阵列。type=rectangular 或 circular。矩形 count_x/count_y 表示各方向实例数，pitch_x/pitch_y 为相邻间距。圆形 count 表示总实例数（包含种子体），angle 为完整阵列角度。距离使用当前部件单位，默认方向为模型 X/Y，旋转轴默认模型 Z 轴。",
     "inputSchema": {
       "type": "object",
-      "required": [
-        "bodies"
-      ],
+      "required": ["bodies"],
       "properties": {
-        "bodies": {
-          "type": "string",
-          "minLength": 1,
-          "description": "一个 NX 实体或片体 tag"
-        },
-        "type": {
-          "type": "string",
-          "enum": [
-            "rectangular",
-            "circular"
-          ],
-          "default": "rectangular"
-        },
-        "count_x": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000,
-          "default": 2
-        },
-        "count_y": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000,
-          "default": 1
-        },
-        "pitch_x": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "default": 10
-        },
-        "pitch_y": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "default": 10
-        },
-        "x_dir_x": {
-          "type": "number",
-          "default": 1
-        },
-        "x_dir_y": {
-          "type": "number",
-          "default": 0
-        },
-        "x_dir_z": {
-          "type": "number",
-          "default": 0
-        },
-        "y_dir_x": {
-          "type": "number",
-          "default": 0
-        },
-        "y_dir_y": {
-          "type": "number",
-          "default": 1
-        },
-        "y_dir_z": {
-          "type": "number",
-          "default": 0
-        },
-        "count": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000,
-          "default": 6
-        },
-        "angle": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 360,
-          "default": 360
-        },
-        "center_x": {
-          "type": "number",
-          "default": 0
-        },
-        "center_y": {
-          "type": "number",
-          "default": 0
-        },
-        "center_z": {
-          "type": "number",
-          "default": 0
-        },
-        "axis_x": {
-          "type": "number",
-          "default": 0
-        },
-        "axis_y": {
-          "type": "number",
-          "default": 0
-        },
-        "axis_z": {
-          "type": "number",
-          "default": 1
-        },
-        "name": {
-          "type": "string"
-        }
+        "bodies": {"type": "string", "minLength": 1, "description": "一个 NX 实体或片体 tag"},
+        "type": {"type": "string", "enum": ["rectangular", "circular"], "default": "rectangular"},
+        "count_x": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 2},
+        "count_y": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 1},
+        "pitch_x": {"type": "number", "exclusiveMinimum": 0, "default": 10},
+        "pitch_y": {"type": "number", "exclusiveMinimum": 0, "default": 10},
+        "x_dir_x": {"type": "number", "default": 1},
+        "x_dir_y": {"type": "number", "default": 0},
+        "x_dir_z": {"type": "number", "default": 0},
+        "y_dir_x": {"type": "number", "default": 0},
+        "y_dir_y": {"type": "number", "default": 1},
+        "y_dir_z": {"type": "number", "default": 0},
+        "count": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 6},
+        "angle": {"type": "number", "exclusiveMinimum": 0, "maximum": 360, "default": 360},
+        "center_x": {"type": "number", "default": 0},
+        "center_y": {"type": "number", "default": 0},
+        "center_z": {"type": "number", "default": 0},
+        "axis_x": {"type": "number", "default": 0},
+        "axis_y": {"type": "number", "default": 0},
+        "axis_z": {"type": "number", "default": 1},
+        "name": {"type": "string"}
       },
       "additionalProperties": false
     },
@@ -228,54 +70,19 @@
     "description": "按已有基准面镜像实体或片体，默认保留源体并保持关联。plane 必须为基准平面 tag。",
     "inputSchema": {
       "type": "object",
-      "required": [
-        "body"
-      ],
+      "required": ["body"],
       "properties": {
-        "body": {
-          "type": "string",
-          "minLength": 1
-        },
-        "plane": {
-          "type": "string",
-          "minLength": 1,
-          "description": "NX 基准平面 tag"
-        },
-        "plane_x": {
-          "type": "number",
-          "default": 0
-        },
-        "plane_y": {
-          "type": "number",
-          "default": 0
-        },
-        "plane_z": {
-          "type": "number",
-          "default": 0
-        },
-        "normal_x": {
-          "type": "number",
-          "default": 1
-        },
-        "normal_y": {
-          "type": "number",
-          "default": 0
-        },
-        "normal_z": {
-          "type": "number",
-          "default": 0
-        },
-        "associative": {
-          "type": "boolean",
-          "default": true
-        },
-        "delete_source": {
-          "type": "boolean",
-          "default": false
-        },
-        "name": {
-          "type": "string"
-        }
+        "body": {"type": "string", "minLength": 1},
+        "plane": {"type": "string", "minLength": 1, "description": "NX 基准平面 tag"},
+        "plane_x": {"type": "number", "default": 0},
+        "plane_y": {"type": "number", "default": 0},
+        "plane_z": {"type": "number", "default": 0},
+        "normal_x": {"type": "number", "default": 1},
+        "normal_y": {"type": "number", "default": 0},
+        "normal_z": {"type": "number", "default": 0},
+        "associative": {"type": "boolean", "default": true},
+        "delete_source": {"type": "boolean", "default": false},
+        "name": {"type": "string"}
       },
       "additionalProperties": false
     },

@@ -21,12 +21,12 @@ LOG_LOCK = threading.Lock()
 POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="nx-job")
 JOBS = {}
 TOOLS = [
- {"name": "nx_batch", "description": "同一工作部件上的批量事务，执行前建立 UndoMark，任一步失败则整体回滚。steps 按顺序执行，支持 {$ref:'0.data.tag',as:'string'} 引用前序结果。拒绝开关件、保存、导出、外部脚本、递归批处理。只回滚 NX 模型；不是磁盘文件事务。长批次用 nx_job 提交。", "inputSchema": {"type": "object", "required": ["steps"], "properties": {
+ {"name": "nx_batch", "description": "兼容名保留但服务端已禁用批量模型写入。请在前台 NX 中一次执行一个可观察步骤，读回结果后再继续。", "inputSchema": {"type": "object", "required": ["steps"], "properties": {
      "steps": {"type": "array", "minItems": 1, "maxItems": 500, "items": {"type": "object", "required": ["tool"], "properties": {"tool": {"type": "string"}, "arguments": {"type": "object", "additionalProperties": True}}}},
      "name": {"type": "string", "default": "NX MCP batch"}}}},
- {"name": "nx_undo", "description": "撤销当前 NX 会话的可见操作；默认撤销最近 1 个 UndoMark。mark_id 可精确撤销 nx_batch 返回的事务。该动作修改模型，先确认撤销范围；无法撤销磁盘保存或导出。", "inputSchema": {"type": "object", "properties": {
+ {"name": "nx_undo", "description": "撤销当前 NX 会话中最近的可见模型操作；默认撤销最近 1 个 UndoMark，可用 mark_id 指定工具返回的撤销点。先核对撤销范围；无法撤销磁盘保存或导出。", "inputSchema": {"type": "object", "properties": {
      "steps": {"type": "integer", "minimum": 1, "maximum": 100, "default": 1}, "mark_id": {"type": "integer"}}}},
- {"name": "nx_job", "description": "长任务异步执行。submit 提交一个工具调用并立即返回 job_id；status/result/list 查询持久化状态与进度；cancel 取消排队任务或在下一个工步停止。NX 原生调用期间不可强制终止。所有 NX 写操作串行化。支持 MCP notifications/progress，客户端提交 _meta.progressToken。", "inputSchema": {"type": "object", "properties": {
+ {"name": "nx_job", "description": "后台任务仅允许只读工具。submit 提交只读调用并返回 job_id；status/result/list 查询持久化状态与进度；cancel 取消排队任务或请求停止。模型写入由服务端拒绝。支持 MCP notifications/progress，客户端提交 _meta.progressToken。", "inputSchema": {"type": "object", "properties": {
      "action": {"type": "string", "enum": ["submit", "status", "result", "list", "cancel"], "default": "status"},
      "tool": {"type": "string"}, "arguments": {"type": "object", "additionalProperties": True}, "job_id": {"type": "string"},
      "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}}},

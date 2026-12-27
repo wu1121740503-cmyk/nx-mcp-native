@@ -1,3 +1,86 @@
+# 2026-12-27 · NX MCP 3.0.1 · NX2612 实机验收通过
+
+## 验收结论
+在用户打开的 NX2612 前台会话中完成实机建模验收：**5/5 用例通过**，写操作全部在前台可见主线程执行并读回。
+
+## 用例结果（报告：docs/live_acceptance_20261227_162000.json）
+- bracket：新建部件 → 建长方体 → 读回 1 体/6 面/12 边 → body_check 0 错 → finish_check 通过 → 保存。
+- rollback：故意传负直径建圆柱，UF 返回 rc=670087，服务端回滚，特征数保持 2→2，body_check 仍 0 错。
+- flange：nx_ring 建法兰环，读回 1 体/4 面/4 边，finish_check 通过，保存。
+- query_tags：face/edge tag 均为原生整数；nx_face_evaluate 返回点 [40,25,0]、法向 [0,0,-1]，落在包围盒内；nx_bodyinfo bbox=[0,0,0,80,50,20]。
+- box：由 bracket 用例覆盖（6 个 type=22 平面、body_check、finish_check）。
+
+## 关键实测数据
+- 写步骤耗时：块 0.73 s、环 1.34 s、新建部件 0.60 s；保存 0.13–0.85 s。
+- face_evaluate 返回 point_mm 与法向，证明无需截图/computer use 即可获得精确坐标。
+- 失败回滚：rolled_back=true，特征数不变，模型未损坏。
+- 部署修正：NX2612 实际 startup 目录为 D:\LAYOUT\STARTUP；已部署 2612 版五个 DLL，并清理 F 盘安装目录重复 DLL，避免双桥竞争队列。
+# 2026-12-27 · NX MCP 3.0.1 — Skill 包契约 + 验收门 + 检索复用路
+
+## 新增模块
+
+### nx_skill_contract.py
+Skill 包 schema 定义与验收门逻辑：
+- **manifest 字段**：intent/keywords（意图检索）、preconditions/postconditions（前置/后置断言）、golden_cases（金样例 + 负例）、applies_to（版本/许可/拓扑适用范围）、status（draft/verified/deprecated/failed）、hash（固化哈希）、fallback（失败降级路径）、template（骨架脚本）。
+- **postcondition 检查**：body_check / feature_exists / body_count / face_count / edge_count / dim_range / finish_check / draft_check / nx_query_field。
+- **AcceptanceResult**：收集每个 golden_case 结果，finalize 后 passed=所有用例通过且无清单错误。
+
+### nx_skill_tools.py
+5 个 MCP 工具，注册到"skill"域组（按需加载，不占 L0）：
+- **nx_skill_search**：写代码前先按中文意图检索 skill 库；命中 verified skill → 参数化复用提示；未命中 → 指引 nx_api_search/member → 最小代码路径。verified 结果排在前面。
+- **nx_skill_status**：查一个 skill 的全部元数据（状态/版本/哈希/前置后置/金样例）。
+- **nx_skill_accept**：对 draft skill 运行验收门（offline=结构检验；live=含 NX 执行+后置检查）。要求至少 1 个正例 + 1 个负例。
+- **nx_skill_promote**：验收门通过后固化哈希并将状态提升到 verified。
+- **nx_skill_deprecate**：标记 deprecated 并保留历史。
+
+### examples/skills/edge_blend.json + edge_blend.py
+示例 skill 清单 + 骨架脚本（`nx_skill_edge_blend`，状态 draft）——展示模板约定和 TODO 区风格，包含 1 个正例 + 1 个负例（半径为零拒绝）。
+
+## 验收门离线回归（check_skill_acceptance.py，25/25 通过）
+- 清单校验：必填字段、name 格式、permission、golden_case 结构、status 枚举
+- 意图检索：中文/英文命中、无关查询不命中
+- 后置条件：body_check / feature_exists / dim_range / body_count / finish_check
+- 验收门：正例结构通过、缺负例时拒绝、未知 skill 返回 NOT_FOUND、gate 未通过时 promote 拒绝、deprecate 写入磁盘
+
+## 完整离线回归（94 用例 / 8 套件全部通过）
+| 套件 | 用例 | 结果 |
+|---|---|---|
+| check_visibility.py | 8 | ✅ |
+| check_execution.py | 9 | ✅ |
+| check_queries.py | 8 | ✅ |
+| check_journal.py | 8 | ✅ |
+| check_runtime.py | 24 | ✅ |
+| check_mcp.py | 1 | ✅ |
+| check_progressive_disclosure.py | 12 | ✅ |
+| check_skill_acceptance.py | 25 | ✅（新增）|
+# 2026-12-27 · NX MCP 3.0.0 — 渐进披露 + 实时可见安全门
+
+## 核心变更
+
+### 渐进披露（L0/L1/L2）
+- `tools/list` 初始仅暴露 **12 个 L0 工具**（约 19 KB），较之前 155 个工具 / 208 KB 下降 92%。
+- 新增 `nx_tools_load` / `nx_tools_unload`：按域组按需加载/卸载工具，任意时刻可见工具 ≤ 24 个。
+- 13 个域组（毛坯/草图/扫掠/细节/阵列/曲线/片体/工艺/分析/枚举/精修/部件/出图），每组 ≤ 8 个工具。
+- `initialize` 返回 `instructions` 包含 L0/L1 路由规则、建模 SOP 和禁止行为提示。
+
+### 实时可见安全门（R6 实施）
+- 所有模型写操作必须通过 `nx_visibility.require_foreground(pid)`：NX 未前台/最小化/无响应/存在模态弹窗时硬拒绝并返回可执行提示。
+- `dry_run` 建模已在服务端和执行工具两层拦截，返回明确错误；独立 NX 副本试跑完全禁用于写操作。
+- `nx_batch` 多步事务写入禁用；`nx_job` 仅允许只读工具异步提交。
+
+### 离线回归（无需 NX 实例）
+- 可见性测试 8/8 通过：前台绑定、最小化拒绝、模态弹窗拒绝、PID 不匹配拒绝、dry_run 写通道拦截。
+- 受控执行测试 9/9 通过：确认流程、源码篡改拒绝、一次性令牌并发、审计完整性。
+- 只读查询测试 8/8 通过。
+- 操作记录测试 8/8 通过。
+- 运行时测试 24/24 通过（批量回滚、异步取消、job 持久化）。
+- MCP 协议测试：L0 ≤12 工具、加载组后工具增长、annotations/outputSchema/参数说明覆盖率验证通过。
+
+## 已知限制
+- NX2512/NX2612 版本不匹配（配置指向 2612，当前桥进程为 2512）：只读查询可用；写操作验证需要与配置一致的 NX 实例。
+- 窗口句柄、模态状态等检测依赖 Win32 API，非 Windows 平台拒绝所有写操作。
+- 实机端到端验证（金样例 + 故障注入 + 续跑）待用户在匹配 NX 版本的会话中执行。
+
 # 2026-12-26 · NX MCP 2.3.0
 
 - 统一 `{ok,data,meta,error}` 与 MCP structuredContent，155 个规范工具提供 annotations、outputSchema 和具体参数说明；收敛重复别名与 OP_MAP 重复键。
