@@ -615,12 +615,8 @@ TOOLS = [
         "description": "【抽取面为片体】把实体的面抽取成独立片体。nx_match_edge / nx_smooth_pole 这类曲面编辑工具只接受片体，直接传实体边会报 'edge ... suppressed or modeled away'，所以先用本命令抽成片体再编辑。face 传面 tag；或 body 传体 tag（all=1 抽全部面，默认只抽第一个面）。",
         "inputSchema": {"type": "object", "properties": {"face": {"type": "string"}, "body": {"type": "string"}, "all": {"type": "number"}}, "required": []},
     },
-    # ================= 兜底 =================
-    {
-        "name": "nx_run_journal",
-        "description": "【独立批处理执行器】运行 NXOpen Python 并回传 stdout。当前 NX 窗口执行代码可调用 nx_journal_execute。走 NX 自带 run_journal.exe，在【独立批处理会话】里执行，不影响也不会带崩当前 NX 窗口；但等待期间 NX 界面会卡住。脚本自己拿 Session：s=NXOpen.Session.GetSession()。file 传 .py 全路径，或 code 直接传代码（用 \\n 换行）；part 可选，传了会先 OpenBaseDisplay 该部件；wait 超时秒数（默认180）。",
-        "inputSchema": {"type": "object", "properties": {"file": {"type": "string"}, "code": {"type": "string"}, "part": {"type": "string"}, "wait": {"type": "number"}}, "required": []},
-    },
+    # ================= 受控执行（定义见 nx_execution_tools.py） =================
+    EXECUTION_TOOL,
     # ================= 枚举器（驱动上面要 tag 的命令） =================
     {
         "name": "nx_edges",
@@ -637,8 +633,7 @@ TOOLS = [
 # 分析类命令 → NxAnalyze.dll 导出函数（走桥的 analyze 通用转发）
 TOOLS.extend(PROCESS_TOOLS)
 TOOLS.extend(JOURNAL_TOOLS)
-TOOLS = [EXECUTION_TOOL if tool['name'] == 'nx_run_journal' else
-         dict(EXECUTION_TOOL, name='nx_journal_execute', description='nx_run_journal 的受控执行别名，使用相同的 prepare/execute 确认流程和参数。')
+TOOLS = [dict(EXECUTION_TOOL, name='nx_journal_execute', description='nx_run_journal 的受控执行别名，使用相同的 prepare/execute 确认流程和参数。')
          if tool['name'] == 'nx_journal_execute' else tool for tool in TOOLS]
 TOOLS.extend(API_TOOLS)
 
