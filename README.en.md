@@ -150,20 +150,17 @@ The full index is in [docs/TOOLS.md](docs/TOOLS.md); calling `nx_tools_load()` w
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 tools registered<br>12 shown by default"]:::out --> L["no gate<br>API search<br>user extensions<br>skills (draft)"]:::out
-    S --> ST["writes / execute<br>pre-write gate:<br>window usable,<br>previous step acked<br>one step, read back"]:::out
-    ST --> B["NxMcpBridge.dll<br>50ms queue scan<br>SEH guard"]:::in
-    B --> U1["basic modeling<br>UF in the bridge"]:::in
+    S["nx_mcp_server.py<br>163 tools<br>12 by default"]:::out --> L["no gate<br>API search<br>user extensions<br>skills (draft)"]:::out
+    S --> ST["writes and<br>execute<br>pre-write gate<br>window usable<br>step acked<br>one step,<br>read back"]:::out
+    ST --> B["NxMcpBridge.dll<br>50ms scan of<br>file queue<br>SEH guard"]:::in
+    B --> U1["basic modeling<br>UF in bridge"]:::in
     B --> N1["NxStep.dll"]:::in
     B --> N2["NxAnalyze.dll<br>NxProcessTools<br>NxUnfoldBtn"]:::in
-    U1 --> W["write result"]:::in
-    N1 --> W
-    N2 --> W
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
     classDef in fill:#fff1b8,stroke:#9a6700,color:#1f2328
 ```
 
-Blue nodes run out of process, yellow nodes inside the NX main process. “Writes / execute” means every non-read-only tool and the `execute` step of `nx_run_journal` (prepare → user confirmation → execute); both pass the pre-write gate first and then run one step at a time on the current NX main thread. See [architecture diagrams](docs/ARCHITECTURE.en.md) for the full logic and layer notes.
+Blue nodes run out of process, yellow nodes inside the NX main process. “Writes” and “execute” mean every non-read-only tool and the `execute` step of `nx_run_journal` (prepare → user confirmation → execute); both pass the pre-write gate first and then run one step at a time on the current NX main thread, with the result written back through the file queue. See [architecture diagrams](docs/ARCHITECTURE.en.md) for the full logic and layer notes.
 
 `tools/list` works offline and initially returns only the 12 L0 tools. `nx_locations` exposes the server's path cache. All tools return `{ok,data,meta,error}`. A successful `nx_status` round trip has `ok=true`, `data.connected=true` and `data.bridge="cpp_native"`. Modeling commands target the current work part and every write returns a `meta.step` receipt. Resolve tags again after reopening a part.
 

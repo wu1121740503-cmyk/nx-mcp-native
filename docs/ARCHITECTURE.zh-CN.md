@@ -4,19 +4,18 @@
 
 本文用代码绘制的横向逻辑图说明 NX MCP 3.0.2 的实际调用路径，内容逐节点对照源码核实。每张图都控制在 GitHub 正文列宽内可读的长度，细节较多的路径拆成独立的横条。蓝色节点在进程外（Python 服务）运行，黄色节点在 NX 主进程内运行。
 
+维护约束：节点里每行文字不超过 120 px（约 7 个汉字或 13 个英文字符），每张图不超过 4 列。GitHub 渲染 Mermaid 时节点标签宽度上限是 120 px，更宽的行会被再折一次，节点最小宽度也固定为 120 px，超宽的图整体会被缩小。
+
 ## 总体逻辑
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 个工具注册表<br>默认披露 12 个"]:::out --> L["不经闸门<br>API 检索 · 用户扩展<br>技能契约（draft）"]:::out
-    S --> ST["写操作 / execute<br>写前闸门：窗口可用<br>且上一步已 ack<br>逐步执行并读回"]:::out
-    ST --> B["NxMcpBridge.dll<br>50ms 扫描文件队列<br>SEH 保护壳"]:::in
+    S["nx_mcp_server.py<br>163 个工具<br>默认披露 12 个"]:::out --> L["不经闸门<br>API 检索<br>用户扩展<br>技能契约 draft"]:::out
+    S --> ST["写操作<br>受控 execute<br>写前闸门<br>窗口可用<br>上一步已 ack<br>逐步执行并读回"]:::out
+    ST --> B["NxMcpBridge.dll<br>50ms 扫描队列<br>SEH 保护壳"]:::in
     B --> U1["基础建模<br>桥内直接调 UF"]:::in
     B --> N1["NxStep.dll"]:::in
     B --> N2["NxAnalyze.dll<br>NxProcessTools<br>NxUnfoldBtn"]:::in
-    U1 --> W["写回结果"]:::in
-    N1 --> W
-    N2 --> W
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
     classDef in fill:#fff1b8,stroke:#9a6700,color:#1f2328
 ```
@@ -25,13 +24,11 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 个工具注册表<br>默认披露 12 个 L0"]:::out --> RO["只读查询<br>不经闸门"]:::out
-    S --> A["API 检索<br>本地索引 · 不进 NX"]:::out
-    S --> X["用户扩展<br>调用即 prepare"]:::out
-    S --> PL["受控执行 prepare<br>计划 · 哈希 · 权限分级"]:::out
-    S --> G["写操作<br>写前闸门：窗口可用<br>上一步已 ack"]:::out
-    X -.-> ST
-    PL -.->|"用户确认"| ST["逐步执行<br>读回 → 执行 → 读回<br>等待 nx_step ack"]:::out
+    S["nx_mcp_server.py<br>163 个工具<br>默认 12 个 L0"]:::out --> RO["只读查询<br>不经闸门"]:::out
+    S --> A["API 检索<br>本地索引<br>不进 NX"]:::out
+    S --> XP["扩展 / 受控执行<br>调用即 prepare"]:::out
+    S --> G["写操作<br>写前闸门<br>上一步已 ack"]:::out
+    XP -.-> ST["用户确认后<br>逐步执行<br>读回 → 执行<br>→ 读回<br>等待<br>nx_step ack"]:::out
     RO --> Q[("文件队列<br>cmd-id → res-id")]:::in
     G --> ST
     ST --> Q
@@ -56,10 +53,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["写操作<br>或受控 execute"]:::out --> G["写前闸门 + 回执检查<br>窗口不可用<br>或上一步未 ack<br>则拒绝"]:::out
-    G --> D["读回前态<br>执行 · UndoMark<br>体检查失败则回滚"]:::out
-    D --> F["读回后态<br>计数差 · 新建特征<br>返回 meta.step"]:::out
-    D -.-> U["unresolved<br>超时或异常<br>查终态后 recover"]:::out
+    G["写操作 或<br>受控 execute<br>写前闸门 +<br>回执检查<br>窗口不可用<br>上一步未 ack<br>则拒绝"]:::out --> D["读回前态<br>执行 UndoMark<br>体检查失败<br>则回滚"]:::out
+    D --> F["读回后态<br>计数差<br>新建特征<br>返回 meta.step"]:::out
+    D -.-> U["unresolved<br>超时或异常<br>查终态<br>再 recover"]:::out
     F --> H["acknowledged<br>nx_step ack 后<br>放行下一写步"]:::out
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
 ```
@@ -79,13 +75,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Q[("文件队列")]:::in --> B["NxMcpBridge.dll<br>50ms 定时器扫描<br>解析 · SEH 保护壳"]:::in
-    B --> U1["桥内直接调 UF<br>47 个 Do*"]:::in
+    B["NxMcpBridge.dll<br>50ms 定时器<br>扫描文件队列<br>SEH 保护壳"]:::in --> U1["桥内直接调 UF<br>47 个 Do*"]:::in
     B --> N1["NxStep.dll<br>成形 · 制图<br>导入导出"]:::in
     B --> N2["NxAnalyze.dll<br>分析 · 曲线曲面"]:::in
-    N2 --> N3["ProcessTools →<br>NxProcessTools.dll<br>精修 · Journal"]:::in
-    N2 --> N4["UnfoldFaces →<br>NxUnfoldBtn.dll"]:::in
-    U1 --> W["NXOpen / UFUN<br>写回 · FreeLibrary"]:::in
+    N2 --> N3["ProcessTools<br>再加载<br>NxProcessTools.dll<br>精修 · Journal"]:::in
+    N2 --> N4["UnfoldFaces<br>转发<br>NxUnfoldBtn.dll"]:::in
+    U1 --> W["写回结果<br>FreeLibrary"]:::in
     N1 --> W
     N3 --> W
     N4 --> W
@@ -105,10 +100,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    D["draft<br>manifest + 脚本<br>金样例"]:::out --> A["nx_skill_accept<br>offline 结构校验<br>实机逐步验收"]:::out
-    A --> P["nx_skill_promote<br>需实机证据<br>3.0.2 无写入入口"]:::out
-    P --> V["verified<br>search 优先返回"]:::out
-    V --> X["deprecated<br>不再检索"]:::out
+    D["draft<br>manifest<br>+ 脚本<br>金样例"]:::out --> A["nx_skill_accept<br>离线：结构校验<br>实机逐步验收"]:::out
+    A --> P["nx_skill_promote<br>需实机证据<br>3.0.2 无入口"]:::out
+    P --> V["verified<br>search<br>优先返回<br>可 deprecate"]:::out
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
 ```
 
@@ -128,8 +122,8 @@ skill 由一份 JSON manifest 和一个 Python 脚本组成，带前置条件、
 
 ```mermaid
 flowchart LR
-    A["startup 目录写入权限<br>可能需要管理员"] ~~~ B["Windows Defender 白名单<br>避免拦截新编译的 DLL"] ~~~ C["不用网络服务<br>避免阻塞导致 GUI 冻结"]
-    D["UI 线程定时器逐条执行<br>不开后台线程调用 NXOpen/UF"] ~~~ E["写操作一步一确认<br>未 ack 不放行下一步"] ~~~ F["同一用户同一时间只跑一个 NX<br>多个实例会争用同一队列"]
+    A["startup 目录<br>写入权限<br>可能需要管理员"] ~~~ B["Defender<br>白名单<br>不拦截<br>新编译的 DLL"] ~~~ C["不用网络服务<br>避免 GUI 冻结"]
+    D["UI 线程定时器<br>逐条执行命令<br>不开后台线程<br>调 NXOpen/UF"] ~~~ E["写操作<br>一步一确认<br>未 ack<br>不放行下一步"] ~~~ F["同一用户<br>同一时间只跑<br>一个 NX<br>多实例共用队列"]
 ```
 
 ## 与早期设计图的差异

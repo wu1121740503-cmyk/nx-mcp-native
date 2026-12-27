@@ -154,20 +154,17 @@ NX2612 的交互会话已完成本版本的桌面焦点与逐步执行专项测�
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 个工具注册表<br>默认披露 12 个"]:::out --> L["不经闸门<br>API 检索 · 用户扩展<br>技能契约（draft）"]:::out
-    S --> ST["写操作 / execute<br>写前闸门：窗口可用<br>且上一步已 ack<br>逐步执行并读回"]:::out
-    ST --> B["NxMcpBridge.dll<br>50ms 扫描文件队列<br>SEH 保护壳"]:::in
+    S["nx_mcp_server.py<br>163 个工具<br>默认披露 12 个"]:::out --> L["不经闸门<br>API 检索<br>用户扩展<br>技能契约 draft"]:::out
+    S --> ST["写操作<br>受控 execute<br>写前闸门<br>窗口可用<br>上一步已 ack<br>逐步执行并读回"]:::out
+    ST --> B["NxMcpBridge.dll<br>50ms 扫描队列<br>SEH 保护壳"]:::in
     B --> U1["基础建模<br>桥内直接调 UF"]:::in
     B --> N1["NxStep.dll"]:::in
     B --> N2["NxAnalyze.dll<br>NxProcessTools<br>NxUnfoldBtn"]:::in
-    U1 --> W["写回结果"]:::in
-    N1 --> W
-    N2 --> W
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
     classDef in fill:#fff1b8,stroke:#9a6700,color:#1f2328
 ```
 
-蓝色为进程外，黄色为 NX 主进程。「写操作 / execute」指所有非只读工具，以及 `nx_run_journal` 的 execute（prepare → 用户确认 → execute）；两者都先过写前闸门，再在当前 NX 主线程内逐步执行。完整版逻辑图与分层说明见[架构逻辑图](docs/ARCHITECTURE.zh-CN.md)。
+蓝色为进程外，黄色为 NX 主进程。「写操作」「受控 execute」指所有非只读工具，以及 `nx_run_journal` 的 execute（prepare → 用户确认 → execute）；两者都先过写前闸门，再在当前 NX 主线程内逐步执行，结果经文件队列写回。完整版逻辑图与分层说明见[架构逻辑图](docs/ARCHITECTURE.zh-CN.md)。
 
 `tools/list` 可在 NX 关闭时运行，初始只返回 12 个 L0 工具。`nx_locations` 读取 Python 端的路径缓存。所有工具使用 `{ok,data,meta,error}` 返回；`nx_status` 会实际往返 NX，成功时 `ok=true`，且 `data.connected=true`、`data.bridge="cpp_native"`。建模命令以当前 NX 工作部件为目标，每个写调用返回 `meta.step` 回执。参数里的 tag 随会话变化，重新打开部件后请重新查询。
 

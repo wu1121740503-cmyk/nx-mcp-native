@@ -4,19 +4,18 @@
 
 Code-drawn horizontal logic diagrams of the actual NX MCP 3.0.2 call paths, verified node by node against the sources. Each diagram is kept short enough to stay readable inside the GitHub article column, so the denser paths are split into separate strips. Blue nodes run out of process (the Python server), yellow nodes inside the NX main process.
 
+Maintenance rule: keep every line of a node label under 120 px (about 7 CJK characters or 13 Latin characters) and every diagram within four columns. GitHub renders Mermaid with a 120 px label width and a fixed minimum node width, so wider lines are wrapped again and wider diagrams are shrunk.
+
 ## Overall logic
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 tools registered<br>12 shown by default"]:::out --> L["no gate<br>API search<br>user extensions<br>skills (draft)"]:::out
-    S --> ST["writes / execute<br>pre-write gate:<br>window usable,<br>previous step acked<br>one step, read back"]:::out
-    ST --> B["NxMcpBridge.dll<br>50ms queue scan<br>SEH guard"]:::in
-    B --> U1["basic modeling<br>UF in the bridge"]:::in
+    S["nx_mcp_server.py<br>163 tools<br>12 by default"]:::out --> L["no gate<br>API search<br>user extensions<br>skills (draft)"]:::out
+    S --> ST["writes and<br>execute<br>pre-write gate<br>window usable<br>step acked<br>one step,<br>read back"]:::out
+    ST --> B["NxMcpBridge.dll<br>50ms scan of<br>file queue<br>SEH guard"]:::in
+    B --> U1["basic modeling<br>UF in bridge"]:::in
     B --> N1["NxStep.dll"]:::in
     B --> N2["NxAnalyze.dll<br>NxProcessTools<br>NxUnfoldBtn"]:::in
-    U1 --> W["write result"]:::in
-    N1 --> W
-    N2 --> W
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
     classDef in fill:#fff1b8,stroke:#9a6700,color:#1f2328
 ```
@@ -25,13 +24,11 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 tools registered<br>12 L0 shown by default"]:::out --> RO["read-only queries<br>no gate"]:::out
-    S --> A["API search<br>local index only"]:::out
-    S --> X["user extensions<br>a call prepares a plan"]:::out
-    S --> PL["controlled prepare<br>plan · hashes · tiers"]:::out
-    S --> G["writes<br>gate: window usable,<br>step acked"]:::out
-    X -.-> ST
-    PL -.->|"user confirms"| ST["one step at a time<br>read back → execute → read back<br>awaits nx_step ack"]:::out
+    S["nx_mcp_server.py<br>163 tools<br>12 L0 shown"]:::out --> RO["read-only<br>queries<br>no gate"]:::out
+    S --> A["API search<br>local index<br>only"]:::out
+    S --> XP["extensions /<br>controlled:<br>call = prepare"]:::out
+    S --> G["writes<br>gate: window<br>usable, step<br>acked"]:::out
+    XP -.-> ST["after user<br>confirmation<br>one step<br>at a time<br>read back<br>→ execute<br>→ read back<br>awaits<br>nx_step ack"]:::out
     RO --> Q[("file queue<br>cmd-id → res-id")]:::in
     G --> ST
     ST --> Q
@@ -56,11 +53,10 @@ The pre-write gate arrived in 3.0.1. 3.0.2 relaxed it to "a usable NX window is 
 
 ```mermaid
 flowchart LR
-    A["write<br>or execute"]:::out --> G["pre-write gate<br>+ receipt check<br>window unusable<br>or step not acked<br>→ refused"]:::out
-    G --> D["read back before<br>execute · UndoMark<br>rollback on failure"]:::out
-    D --> F["read back after<br>delta · new features<br>returns meta.step"]:::out
-    D -.-> U["unresolved<br>timeout / exception<br>query, then recover"]:::out
-    F --> H["acknowledged<br>nx_step ack<br>next write released"]:::out
+    G["any write or<br>execute<br>pre-write gate<br>and receipt<br>check<br>NX window<br>unusable, or<br>no step ack<br>→ refused"]:::out --> D["read back<br>state before<br>execute<br>UndoMark<br>roll back on<br>failed check"]:::out
+    D --> F["read back<br>state after<br>count delta<br>new features<br>returns<br>meta.step"]:::out
+    D -.-> U["unresolved<br>timeout or<br>exception<br>query, then<br>recover"]:::out
+    F --> H["acknowledged<br>nx_step ack<br>then the next<br>write released"]:::out
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
 ```
 
@@ -79,13 +75,12 @@ Receipts live in `steps.sqlite`. A step whose body check fails is rolled back to
 
 ```mermaid
 flowchart LR
-    Q[("file queue")]:::in --> B["NxMcpBridge.dll<br>50ms timer scan<br>parse · SEH guard"]:::in
-    B --> U1["UF in the bridge<br>47 Do*"]:::in
-    B --> N1["NxStep.dll<br>forming · drafting<br>import / export"]:::in
-    B --> N2["NxAnalyze.dll<br>analysis · surfaces"]:::in
-    N2 --> N3["ProcessTools →<br>NxProcessTools.dll<br>dress-up · Journal"]:::in
-    N2 --> N4["UnfoldFaces →<br>NxUnfoldBtn.dll"]:::in
-    U1 --> W["NXOpen / UFUN<br>write · FreeLibrary"]:::in
+    B["NxMcpBridge.dll<br>50ms timer<br>scans the<br>file queue<br>SEH guard"]:::in --> U1["basic modeling<br>UF in bridge<br>47 Do*"]:::in
+    B --> N1["NxStep.dll<br>forming<br>drafting<br>import<br>export"]:::in
+    B --> N2["NxAnalyze.dll<br>analysis<br>surfaces"]:::in
+    N2 --> N3["ProcessTools<br>loads<br>NxProcessTools.dll<br>dress-up<br>Journal"]:::in
+    N2 --> N4["UnfoldFaces<br>forwards to<br>NxUnfoldBtn.dll"]:::in
+    U1 --> W["write result<br>FreeLibrary"]:::in
     N1 --> W
     N3 --> W
     N4 --> W
@@ -105,10 +100,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    D["draft<br>manifest + script<br>golden cases"]:::out --> A["nx_skill_accept<br>offline: structure<br>live: step by step"]:::out
-    A --> P["nx_skill_promote<br>needs live evidence<br>(not in 3.0.2)"]:::out
-    P --> V["verified<br>ranked first"]:::out
-    V --> X["deprecated<br>not returned"]:::out
+    D["draft<br>manifest<br>+ script<br>golden cases"]:::out --> A["nx_skill_accept<br>offline mode:<br>structure only<br>live mode:<br>step by step"]:::out
+    A --> P["nx_skill_promote<br>needs live<br>evidence<br>not available<br>in 3.0.2"]:::out
+    P --> V["verified<br>ranked first<br>may be<br>deprecated"]:::out
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
 ```
 
@@ -128,8 +122,8 @@ The 2.3.0 version of this page drew controlled execution as a separate process; 
 
 ```mermaid
 flowchart LR
-    A["startup folder write access<br>may need administrator"] ~~~ B["Windows Defender allow-list<br>fresh DLLs not blocked"] ~~~ C["No network service<br>avoids GUI freeze"]
-    D["UI-thread timer, one command at a time<br>no background NXOpen/UF calls"] ~~~ E["One acknowledged step per write<br>no next write before the ack"] ~~~ F["One NX per Windows user<br>instances share the queue"]
+    A["startup folder<br>write access<br>may need<br>admin rights"] ~~~ B["Defender<br>allow-list<br>fresh DLLs<br>not blocked"] ~~~ C["no network<br>service<br>no GUI freeze"]
+    D["timer on the<br>UI thread:<br>one command<br>at a time<br>no background<br>NXOpen / UF<br>calls"] ~~~ E["one acked<br>step per write<br>no next write<br>before the ack"] ~~~ F["one NX per<br>Windows user<br>instances share<br>the queue"]
 ```
 
 ## Differences from the early design sketch
