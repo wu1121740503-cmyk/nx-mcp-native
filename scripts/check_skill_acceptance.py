@@ -235,6 +235,21 @@ class AcceptanceGateTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(result["error"]["code"], "GATE_RESULT_NOT_FOUND")
 
+    def test_offline_gate_cannot_promote_a_skill(self):
+        name = self._register(_build_manifest())
+        gate = skills._handle_accept({"name": name, "offline": True})
+        result = skills._handle_promote({"name": name, "gate_run_id": gate["data"]["gate_run_id"]})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], "LIVE_EVIDENCE_REQUIRED")
+
+    def test_live_gate_never_confirms_and_executes_its_own_code(self):
+        name = self._register(_build_manifest())
+        calls = []
+        result = skills._handle_accept({"name": name, "offline": False}, invoke_fn=lambda *a: calls.append(a))
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], "SKILL_ACCEPT_REQUIRES_STEP_REVIEW")
+        self.assertEqual(calls, [])
+
     def test_deprecate_marks_manifest_as_deprecated(self):
         name = self._register(_build_manifest())
         result = skills._handle_deprecate({"name": name, "reason": "superseded"})

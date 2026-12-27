@@ -125,6 +125,8 @@ def nx_mcp_main():
                 part = session.Parts.Work
                 after = snapshot(part)
                 created = [f for f in part.Features if int(f.Tag) not in before["feature_tags"]]
+                if request["permission"] != "readonly" and len(created) > 1:
+                    raise RuntimeError("SINGLE_STEP_REQUIRED: journal created multiple features; split it into one feature per approved execution")
                 checks, errors = [], []
                 # This is a summary; nx_body_check remains the detailed final gate.
                 import ctypes

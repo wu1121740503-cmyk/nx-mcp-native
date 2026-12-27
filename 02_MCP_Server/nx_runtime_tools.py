@@ -21,7 +21,7 @@ LOG_LOCK = threading.Lock()
 POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="nx-job")
 JOBS = {}
 TOOLS = [
- {"name": "nx_batch", "description": "兼容名保留但服务端已禁用批量模型写入。请在前台 NX 中一次执行一个可观察步骤，读回结果后再继续。", "inputSchema": {"type": "object", "required": ["steps"], "properties": {
+ {"name": "nx_batch", "description": "兼容名保留但服务端已禁用批量模型写入。请在交互 NX 主线程中一次执行一个可观察步骤，读回结果后再继续。", "inputSchema": {"type": "object", "required": ["steps"], "properties": {
      "steps": {"type": "array", "minItems": 1, "maxItems": 500, "items": {"type": "object", "required": ["tool"], "properties": {"tool": {"type": "string"}, "arguments": {"type": "object", "additionalProperties": True}}}},
      "name": {"type": "string", "default": "NX MCP batch"}}}},
  {"name": "nx_undo", "description": "撤销当前 NX 会话中最近的可见模型操作；默认撤销最近 1 个 UndoMark，可用 mark_id 指定工具返回的撤销点。先核对撤销范围；无法撤销磁盘保存或导出。", "inputSchema": {"type": "object", "properties": {

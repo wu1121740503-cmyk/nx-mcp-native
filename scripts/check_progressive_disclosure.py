@@ -100,6 +100,29 @@ class ProgressiveDisclosureTests(unittest.TestCase):
             for tool in info["tools"]:
                 self.assertIn(tool, all_registry, f"Group {group_name!r} references unknown tool {tool!r}")
 
+    def test_every_registered_tool_is_reachable(self):
+        # Regression for v3.0.1: 58 tools were registered but belonged to neither
+        # L0 nor any group, so clients could never see or call them.
+        # User extensions (nx_user_*) are exempt: refresh_tools always shows them.
+        reachable = set(protocol.L0_TOOLS)
+        for info in protocol.TOOL_GROUPS.values():
+            reachable.update(info["tools"])
+        unreachable = {n for n in server._registry if not n.startswith("nx_user_")} - reachable
+        self.assertEqual(unreachable, set(),
+            f"{len(unreachable)} registered tool(s) are in neither L0 nor any TOOL_GROUPS entry "
+            f"and will never be visible to clients: {sorted(unreachable)}")
+
+    def test_no_tool_in_multiple_groups(self):
+        seen = {}
+        for group_name, info in protocol.TOOL_GROUPS.items():
+            for tool in info["tools"]:
+                self.assertNotIn(tool, seen, f"Tool {tool!r} is in both {seen.get(tool)!r} and {group_name!r}")
+                seen[tool] = group_name
+
+    def test_groups_respect_size_limit(self):
+        for group_name, info in protocol.TOOL_GROUPS.items():
+            self.assertLessEqual(len(info["tools"]), 8, f"Group {group_name!r} has {len(info['tools'])} tools (max 8)")
+
 
 if __name__ == "__main__":
     unittest.main()

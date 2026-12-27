@@ -32,9 +32,24 @@ class ForegroundChecks(unittest.TestCase):
         result = visibility.require_foreground(4242, r"C:\Program Files\Siemens\NX\NXBIN\ugraf.exe", snapshot=snapshot())
         self.assertTrue(result["foreground"])
 
-    def test_rejects_other_foreground_process(self):
-        with self.assertRaises(visibility.VisibilityError):
-            visibility.require_foreground(4242, snapshot=snapshot(foreground_pid=7))
+    def test_allows_other_foreground_process_without_activating_nx(self):
+        result = visibility.require_interactive(4242, snapshot=snapshot(foreground_pid=7))
+        self.assertFalse(result["foreground"])
+
+    def test_explicit_focus_is_requested_once_and_uses_notopmost(self):
+        state = {"pid": 4242, "main_hwnd": 100, "foreground": False}
+        visibility._FOCUSED_WINDOWS.clear()
+        self.addCleanup(visibility._FOCUSED_WINDOWS.clear)
+        with patch.object(visibility, "require_interactive", return_value=state), \
+             patch.object(visibility.ctypes, "WinDLL") as dll:
+            dll.return_value.SetWindowPos.return_value = True
+            dll.return_value.SetForegroundWindow.return_value = True
+            first = visibility.focus_once(4242)
+            second = visibility.focus_once(4242)
+            self.assertTrue(first["focus_requested"])
+            self.assertFalse(second["focus_requested"])
+            dll.return_value.SetForegroundWindow.assert_called_once_with(100)
+            self.assertEqual(dll.return_value.SetWindowPos.call_args.args[1].value, visibility.wintypes.HWND(-2).value)
 
     def test_rejects_minimized_or_hung_nx(self):
         for main in ({"hwnd": 100, "minimized": True, "hung": False, "enabled": True},
@@ -60,7 +75,7 @@ class ForegroundChecks(unittest.TestCase):
             target = r"C:\Program Files\Siemens\NX\NXBIN\ugraf.exe"
             with patch.object(server.bridge, "DESC_TCP", str(descriptor)), \
                  patch.object(server, "LOCATIONS", {"nx_exe": target}), \
-                 patch.object(server.visibility, "require_foreground", return_value={"foreground": True}) as gate:
+                 patch.object(server.visibility, "require_interactive", return_value={"foreground": True}) as gate:
                 server._require_visible_nx()
             gate.assert_called_once_with(4242, expected_path=target)
 

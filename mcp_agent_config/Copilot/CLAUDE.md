@@ -6,9 +6,9 @@
 
 1. 调用 nx_status（可先调用 nx_doctor）确认桥、工作部件、版本和单位；读取 bodies、features、faces、edges 取得当前对象 tag、几何及坐标。定位使用几何查询、面求值、包围盒和最小距离，不依赖截图估算坐标。
 2. 核对设计基准、装配定位、材料、壁厚、间隙和脱模方向。复杂轮廓建立参数化草图，补齐几何约束与驱动尺寸，检查求解状态及剩余自由度；预期完全约束的草图不得带自由度继续建模。
-3. 粗坯采用固定工具建立主特征，例如 block、cyl、profile、extrude、revolve、布尔；多步且可撤销的写操作优先 nx_batch 事务。
-4. 精细特征一律先 nx_api_search → nx_api_member 核对当前版本的类、方法、参数、枚举和返回值，再 nx_api_pattern / nx_uf_doc 查已知问题，然后通过受控 nx_run_journal 编写 NXOpen 原生 Builder。不要凭记忆猜测重载或枚举。查到的资料可能属于另一 NX 版本，必须再核对本机版本及 SDK。
-5. 代码先 action=prepare，明确 args、permission、timeout、dry_run；向用户展示计划中的代码摘要、目标部件、等级和保存目标。只有用户确认该具体计划后，才带原始 approval_id、confirmation、真实 confirmed_by 调用 execute。禁止模型给自己确认。prepare、execute、result、audit 组成闭环；超时先查 result，避免重复提交写操作。
+3. 粗坯采用固定工具建立主特征，例如 block、cyl、profile、extrude、revolve、布尔；每次只提交一个逻辑特征，检查 meta.step 的刷新与读回证据并向用户汇报，调用 nx_step(action=ack,step_id=...) 后再写下一步。
+4. 写代码前先加载 skill 组并 nx_skill_search 查可复用模板；精细特征查不到适用模板时先 nx_api_search → nx_api_member 核对当前版本的类、方法、参数、枚举和返回值，再 nx_api_pattern / nx_uf_doc 查已知问题，然后通过受控 nx_run_journal 编写 NXOpen 原生 Builder。不要凭记忆猜测重载或枚举。查到的资料可能属于另一 NX 版本，必须再核对本机版本及 SDK。
+5. 代码先 action=prepare，明确 args、permission、timeout，dry_run=false；向用户展示计划中的代码摘要、目标部件、等级和保存目标。只有用户确认该具体计划后，才带原始 approval_id、confirmation、真实 confirmed_by 调用 execute。禁止模型给自己确认。prepare、execute、result、audit 组成闭环；超时先查 result，避免重复提交写操作。
 6. 细节完成后对每个输出体调用 nx_body_check，再按实际脱模方向调用 nx_draft_analysis。检查非流形、面面自交、异常小面、间隙/干涉、体数及质量属性；需要时调用 nx_finish_check 汇总。拔模分析是采样结果，不能当作整个曲面的数学证明。
 7. 重新读取新特征名与 tag、体/面/边数量变化及体检查摘要，核对成功条件。仅在用户授权保存且质量检查通过后保存。失败时先读 error.hint 和失败诊断，检查事务是否回滚，不得盲目重试。
 
@@ -20,7 +20,7 @@
 | 参数与模型结构 | nx_query 的 expressions、attributes、assembly、bom、diagnostics、layers、dependencies；用 offset/limit 分页与 fields 限定响应 |
 | 粗坯与主特征 | 固定基础建模工具、参数化草图、profile / extrude / revolve 和布尔 |
 | 外观圆角、倒角、沉头/埋头孔 | nx_run_journal 中的 EdgeBlendBuilder、ChamferBuilder、HolePackageBuilder；先查签名 |
-| 重复工序 | nx_batch 事务；长任务用异步 job 并轮询进度，取消后检查实际终态 |
+| 重复工序 | 同步提交一个步骤，刷新与读回后汇报，再 nx_step ack；nx_job 只读 |
 | 失败恢复 | nx_undo / 事务回滚；已保存文件与外部 I/O 不属于 NX Undo 的恢复范围 |
 | 钣金展开/压死边/压筋 | 查询 nx_flatpattern / nx_unfold / nx_hem / nx_bead 实时 schema，确认许可、材料、厚度、固定面、弯曲半径及展开系数 |
 | 精修复合工步 | nx_dressup 逐组试半径，检查失败分组；nx_finish_check 汇总后仍要审核设计意图 |
@@ -46,4 +46,6 @@
 
 以实际 tools/list 为准，读取每个工具的 inputSchema、annotations 和中文说明；工具清单不是固定 130 个。统一响应使用 {ok,data,meta,error}；ok=false 时读取 error.code、message、hint。JSON 数字/布尔保持原生类型，不解析拼接字段猜测结构。分页优先 limit/offset/fields，未返回的字段不代表空值。别名可能兼容旧参数，但新代码使用目录里的规范名称。
 
-受控执行不是 Python 安全沙箱。readonly 成功后会撤销 NX 可撤销改动；write 失败会回滚；save 需要明确保存目标。dry_run 是独立 NX 上的已保存磁盘副本，未保存改动不自动包含；装配需要完整依赖副本，不能假装复制单个 prt 就覆盖所有依赖。Python 超时只会在原生 NX 调用返回后获得控制权。
+桌面焦点由用户控制。nx_status(focus_once=true) 仅用于显式测试时唤起一次并解除遗留置顶；写操作允许其他应用在前台。NX 窗口须正常打开、未最小化、可响应且无阻挡模态框。每次写入核对目标实例、NX 窗口线程、Work/Display 部件，完成刷新和统计读回。收到 STEP_ACK_REQUIRED 时先读取 nx_step status 并汇报，禁止连续提交写请求或自动连发多个代码块。每个通用代码块只做一个逻辑特征，禁止循环 Commit、后台线程和子进程建模。nx_batch 写与 dry_run 建模返回拒绝。
+
+受控执行沿用 prepare/execute 审批和 readonly/write/save 权限。Python 截止时间在原生 NX 调用返回后生效，超时后先查询结果和步骤状态。skill 离线检查只验证结构，保持 draft；verified 需要独立样例、参数范围、重复运行和回滚的实机证据。

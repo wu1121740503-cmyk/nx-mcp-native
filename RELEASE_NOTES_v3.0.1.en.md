@@ -1,5 +1,7 @@
 # NX MCP v3.0.1: progressive disclosure, foreground write gate, skill contract and NX2612 live acceptance
 
+> **⚠ Two issues in this release have since been corrected:** ① the progressive-disclosure group definitions left 58 tools unassigned, so clients could not see or call them (104 visible instead of 155); ② the “5/5 live acceptance on NX2612” claim below was corrected in 3.0.2 — the five checks reused block data, lacked independent samples, repeated runs and hash-restoration records, and the server connected at the time still reported version 2.3.0. Both are addressed in [v3.0.2](RELEASE_NOTES_v3.0.2.en.md); use v3.0.2 instead. References below to “155 canonical tools”, “14 domain groups” and “5/5” describe v3.0.1 as shipped.
+
 NX MCP v3.0.1 supports local NX modeling workflows on Windows. Building on the **155 canonical tools** of v2.3.0, this release restructures how tools are exposed, adds a foreground-visibility write gate, introduces a skill package contract with an acceptance gate, and completes the first live modeling acceptance in an NX2612 foreground session.
 
 ## What's new

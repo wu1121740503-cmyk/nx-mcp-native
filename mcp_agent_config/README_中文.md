@@ -1,5 +1,3 @@
-> 本公开包为可移植模板。将 YOUR_USER、Python 与 NX 安装路径替换为本机实际值后再合并；完整 API 签名须按 docs/PUBLIC_DISTRIBUTION.zh-CN.md 导入。
-
 # 中文 MCP 客户端配置包
 
 本包只提供配置和项目规则，不自动改写客户端现有配置。先部署与 NX 版本匹配的服务器和 DLL，再合并需要的配置；不要整文件覆盖已有服务器设置。所有配置中的 Python、服务器、NX 目录已按本次生成参数展开为绝对路径；换机器或版本请重新运行 scripts/generate_agent_config.py。

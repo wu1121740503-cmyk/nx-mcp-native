@@ -22,6 +22,7 @@ from nx_api_tools import TOOLS as API_TOOLS, DEFINITIONS as API_DEFINITIONS, cal
 from nx_protocol import VERSION, INSTRUCTIONS, ALIASES, L0_TOOLS, TOOL_GROUPS, decorate, envelope, tool_text, validate, readonly
 import nx_runtime_tools as runtime
 import nx_visibility as visibility
+import nx_step_tools as steps
 import nx_extension_tools as extensions
 from nx_query_tools import TOOLS as QUERY_TOOLS, call_query_tool
 from nx_skill_tools import TOOLS as SKILL_TOOLS, DEFINITIONS as SKILL_DEFINITIONS, call_skill_tool
@@ -135,7 +136,9 @@ TOOLS = [
     {
         "name": "nx_status",
         "description": "检查 NX 的连接、桥类型和工作部件，同时显示 Python 服务的安装路径缓存。Check connection, bridge, work part and cached locations.",
-        "inputSchema": {"type": "object", "properties": {}},
+        "inputSchema": {"type": "object", "properties": {
+            "focus_once": {"type": "boolean", "default": False,
+                           "description": "显式连接测试时唤起 NX 一次并解除遗留置顶；日常写调用保持桌面焦点。"}}},
     },
     {
         "name": "nx_locations",
@@ -681,7 +684,7 @@ OP_MAP = {'nx_status': 'status', 'nx_block': 'block', 'nx_del': 'del', 'nx_blend
 # Process definitions override legacy implementations with the same canonical name.
 _PROCESS_ROUTES = {ALIASES.get(name, name): name for name in PROCESS_DEFINITIONS}
 _registry = {}
-for _tool in TOOLS + QUERY_TOOLS + runtime.TOOLS + extensions.TOOLS + SKILL_TOOLS:
+for _tool in TOOLS + QUERY_TOOLS + runtime.TOOLS + extensions.TOOLS + SKILL_TOOLS + [steps.TOOL]:
     _name = ALIASES.get(_tool['name'], _tool['name'])
     _registry[_name] = decorate(dict(_tool, name=_name))
     _registry[_name] = decorate(dict(_tool, name=_name))
@@ -727,14 +730,15 @@ def _tools_load(args: dict) -> dict:
         return {'ok': False, 'error': {'code': 'UNKNOWN_GROUP',
                 'message': f'域组 {group!r} 不存在。可用组：' + '/'.join(TOOL_GROUPS),
                 'hint': '先调用 nx_tools_load（不带 group）查看所有可用组。'}}
-    _active_groups.add(group)
-    # Combined visible-tool guard; unload stale groups before loading more.
-    new_count = len(L0_TOOLS) + sum(len(TOOL_GROUPS[g]['tools']) for g in _active_groups if g in TOOL_GROUPS)
-    if new_count > 24:
-        _active_groups.discard(group)
+    candidate_names = set(L0_TOOLS)
+    for loaded in _active_groups | {group}:
+        candidate_names.update(TOOL_GROUPS[loaded]['tools'])
+    new_count = len(candidate_names)
+    if new_count > 20:
         return {'ok': False, 'error': {'code': 'TOO_MANY_TOOLS',
-                'message': f'加载 {group!r} 后可见工具将达 {new_count} 个，超出安全上限 24 个。',
+                'message': f'加载 {group!r} 后可见工具将达 {new_count} 个，超出上限 20 个。',
                 'hint': '先调用 nx_tools_unload 卸载已不需要的域组，再加载新域组。'}}
+    _active_groups.add(group)
     refresh_tools(notify=True)
     loaded_tools = sorted(TOOL_GROUPS[group]['tools'])
     return {'ok': True, 'data': {'loaded_group': group, 'tools': loaded_tools, 'active_groups': sorted(_active_groups)}}
@@ -793,6 +797,16 @@ def refresh_tools(notify=False):
 
 def _legacy(name, args):
     global LOCATIONS
+    if name == 'nx_open':
+        return steps.open_part(args['path'])
+    if name == 'nx_status' and args.get('focus_once'):
+        binding = _require_visible_nx()
+        focused = visibility.focus_once(binding['pid'], LOCATIONS['nx_exe'])
+        result = bridge.send('status', {})
+        result.setdefault('meta', {})['window'] = focused
+        if result.get('ok'):
+            result.setdefault('result', {})['locations'] = LOCATIONS
+        return result
     if name == 'nx_locations': return {'ok': True, 'data': LOCATIONS}
     if name == 'nx_rediscover':
         LOCATIONS = load_locations(force_rediscover=True)
@@ -828,7 +842,7 @@ _NON_MODEL_WRITES = {'nx_extension', 'nx_rediscover', 'nx_locations', 'nx_fit'}
 
 
 def _require_visible_nx():
-    """Fail closed unless the bridge-bound NX process owns the foreground."""
+    """Check the bridge-bound interactive NX without activating its window."""
     try:
         with open(bridge.DESC_TCP, encoding='utf-8') as stream:
             descriptor = json.load(stream)
@@ -840,10 +854,14 @@ def _require_visible_nx():
     expected_path = LOCATIONS.get('nx_exe')
     if not expected_path:
         raise visibility.VisibilityError('未配置目标 NX 可执行文件路径；已拒绝模型写入')
-    return visibility.require_foreground(pid, expected_path=expected_path)
+    return visibility.require_interactive(pid, expected_path=expected_path)
 
 
 def _requires_visible_nx(name, args):
+    if name in extensions.DEFINITIONS:
+        return False  # Extension calls prepare a plan. Execution has its own step gate.
+    if name == 'nx_step' or name in {'nx_skill_search', 'nx_skill_status', 'nx_skill_promote', 'nx_skill_deprecate'}:
+        return False
     if name in ('nx_run_journal', 'nx_journal_execute'):
         return args.get('action', 'prepare') == 'execute'
     if name in _NON_MODEL_WRITES:
@@ -857,8 +875,8 @@ def _check_job_submission(args):
     tool_name = ALIASES.get(args.get('tool'), args.get('tool'))
     if not isinstance(tool_name, str) or tool_name not in _registry:
         raise visibility.VisibilityError('异步任务只能提交当前已加载的只读工具；已拒绝任务')
-    if tool_name in {'nx_batch', 'nx_job', 'nx_run_journal', 'nx_journal_execute'} or not readonly(tool_name):
-        raise visibility.VisibilityError('nx_job 只允许只读任务；模型写入必须在前台 NX 中同步逐步执行')
+    if tool_name in {'nx_batch', 'nx_job', 'nx_run_journal', 'nx_journal_execute', 'nx_step'} or not readonly(tool_name):
+        raise visibility.VisibilityError('nx_job 只允许只读任务；模型写入必须在交互 NX 主线程中同步逐步执行')
 
 # Operations with filesystem/session effects cannot promise model rollback.
 _CONTEXT_OPS = {'nx_open','nx_new_part','nx_save','nx_close_part','nx_import_step','nx_export_dwg',
@@ -868,14 +886,22 @@ def dispatch(name, args, progress=None, cancel=None, token=None):
     if name == 'nx_tools_load': return _tools_load(args)
     if name == 'nx_tools_unload': return _tools_unload(args)
     if name == 'nx_batch':
-        raise visibility.VisibilityError('nx_batch 多步建模事务已禁用；请在前台 NX 中逐个执行并读回每一步')
+        raise visibility.VisibilityError('nx_batch 多步建模事务已禁用；请在交互 NX 主线程中逐个执行并读回每一步')
     if name == 'nx_job':
         _check_job_submission(args)
         return runtime.job(args, invoke, _registry, send, token)
     if name in ('nx_run_journal', 'nx_journal_execute') and args.get('action', 'prepare') == 'prepare' and args.get('dry_run', False):
-        raise visibility.VisibilityError('独立 NX 副本 dry_run 已禁用；请在前台 NX 中按单步流程执行')
+        raise visibility.VisibilityError('独立 NX 副本 dry_run 已禁用；请在交互 NX 主线程中按单步流程执行')
+    if name == 'nx_step':
+        return steps.call(args, _require_visible_nx())
     if _requires_visible_nx(name, args):
-        _require_visible_nx()
+        binding = _require_visible_nx()
+        return steps.execute(name, args, binding,
+                             lambda: _dispatch_operation(name, args, progress, cancel, token))
+    return _dispatch_operation(name, args, progress, cancel, token)
+
+
+def _dispatch_operation(name, args, progress=None, cancel=None, token=None):
     if name == 'nx_doctor': return runtime.doctor(args, LOCATIONS, _registry, extensions)
     if name in API_DEFINITIONS: return call_api_tool(name,args)
     if name == 'nx_extension' or name in extensions.DEFINITIONS:
@@ -892,7 +918,12 @@ def dispatch(name, args, progress=None, cancel=None, token=None):
         mark = None
         if not readonly(name) and name not in _CONTEXT_OPS and name not in {'nx_locations','nx_rediscover','nx_fit'}:
             mark = runtime.control('begin',name='MCP '+name)
-        result = _legacy(name,args)
+        try:
+            result = _legacy(name,args)
+        except Exception:
+            if mark:
+                runtime.control('rollback', mark_id=mark['mark_id'], part_tag=mark['part_tag'])
+            raise
         result['_legacy'] = True
         if mark:
             if result.get('ok'):
@@ -920,7 +951,7 @@ def invoke(name, arguments=None, progress=None, cancel=None, token=None, request
         validate(args,tool['inputSchema'])
         result=dispatch(name,args,progress,cancel,token)
     except Exception as error:
-        result={'ok':False,'error':{'code':'NX_TOOL_ERROR','message':str(error),'hint':'核对工具 schema 与真实 tag；用 nx_doctor 或 nx_query diagnostics 检查。'}}
+        result={'ok':False,'error':{'code':getattr(error, 'code', 'NX_TOOL_ERROR'),'message':str(error),'hint':'读取 nx_step status 检查待确认步骤；用 nx_doctor 或 nx_query diagnostics 检查实例与模型。'}}
     response=envelope(result,name,(time.perf_counter()-start)*1000,request_id)
     if original!=name: response['meta']['alias_of']=name
     runtime.log_event('tool_call',tool=name,requested_tool=original,request_id=request_id,

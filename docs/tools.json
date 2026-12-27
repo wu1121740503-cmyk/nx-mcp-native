@@ -4,7 +4,13 @@
     "description": "检查 NX 的连接、桥类型和工作部件，同时显示 Python 服务的安装路径缓存。Check connection, bridge, work part and cached locations.",
     "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+        "focus_once": {
+          "type": "boolean",
+          "default": false,
+          "description": "显式连接测试时唤起 NX 一次并解除遗留置顶；日常写调用保持桌面焦点。"
+        }
+      },
       "additionalProperties": false
     },
     "annotations": {
@@ -7396,7 +7402,7 @@
   },
   {
     "name": "nx_run_journal",
-    "description": "受控通用 NXOpen Python 执行入口。先 action=prepare 提交代码、args、permission，展示绑定代码与目标的计划。必须取得用户对计划的确认，再 action=execute 提交 approval_id、confirmation、confirmed_by，禁止助手自行确认。支持顶层 return 返回 JSON、脚本 result 和 entry_point(args)。readonly 成功后撤销，write 保留成功建模，save 可保存。所有执行前创建 UndoMark，异常回滚。timeout 为 Python 截止时间，原生调用返回后生效。dry_run 在独立 NX 中试跑磁盘副本。action=result/audit 查询结果与审计。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{\"action\":\"prepare\",\"code\":\"return {\\\"value\\\":args[\\\"value\\\"]}\",\"args\":{\"value\":1},\"permission\":\"readonly\"}。反例：禁止助手自行确认代码计划；write等级不能保存文件。",
+    "description": "受控通用 NXOpen Python 执行入口。先 action=prepare 提交代码、args、permission，展示绑定代码与目标的计划。必须取得用户对计划的确认，再 action=execute 提交 approval_id、confirmation、confirmed_by，禁止助手自行确认。支持顶层 return 返回 JSON、脚本 result 和 entry_point(args)。readonly 成功后撤销，write 保留成功建模，save 可保存。所有执行前创建 UndoMark，异常回滚。timeout 为 Python 截止时间，原生调用返回后生效。dry_run 当前禁用，写操作只在交互 NX 主线程中执行。action=result/audit 查询结果与审计。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{\"action\":\"prepare\",\"code\":\"return {\\\"value\\\":args[\\\"value\\\"]}\",\"args\":{\"value\":1},\"permission\":\"readonly\"}。反例：禁止助手自行确认代码计划；write等级不能保存文件。",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
@@ -7461,7 +7467,7 @@
         },
         "part": {
           "type": "string",
-          "description": "目标已保存 .prt 绝对路径；会话内执行须匹配当前工作部件，dry_run 用于复制源。"
+          "description": "目标已保存 .prt 绝对路径；会话内执行须匹配当前工作部件；副本试跑已禁用。"
         },
         "save_path": {
           "type": "string",
@@ -7472,7 +7478,7 @@
           "exclusiveMinimum": 0,
           "maximum": 3600,
           "default": 30,
-          "description": "执行截止时间，单位秒；Python 可中断，原生 NX 调用需返回后才处理超时。 默认：30。"
+          "description": "执行截止时间，单位秒；Python 可中断，原生调用需返回后才处理超时。 默认：30。"
         },
         "wait": {
           "type": "integer",
@@ -7483,7 +7489,7 @@
         "dry_run": {
           "type": "boolean",
           "default": false,
-          "description": "是否在独立 NX 进程的已保存磁盘副本试跑；不包含未保存改动，不直接修改现场部件。 默认：false。"
+          "description": "必须为 false；独立 NX/副本试跑被实时可见执行规则禁用。 默认：false。"
         },
         "approval_id": {
           "type": "string",
@@ -12861,7 +12867,7 @@
         },
         "part": {
           "type": "string",
-          "description": "目标已保存 .prt 绝对路径；会话内执行须匹配当前工作部件，dry_run 用于复制源。"
+          "description": "目标已保存 .prt 绝对路径；会话内执行须匹配当前工作部件；副本试跑已禁用。"
         },
         "save_path": {
           "type": "string",
@@ -12872,7 +12878,7 @@
           "exclusiveMinimum": 0,
           "maximum": 3600,
           "default": 30,
-          "description": "执行截止时间，单位秒；Python 可中断，原生 NX 调用需返回后才处理超时。 默认：30。"
+          "description": "执行截止时间，单位秒；Python 可中断，原生调用需返回后才处理超时。 默认：30。"
         },
         "wait": {
           "type": "integer",
@@ -12883,7 +12889,7 @@
         "dry_run": {
           "type": "boolean",
           "default": false,
-          "description": "是否在独立 NX 进程的已保存磁盘副本试跑；不包含未保存改动，不直接修改现场部件。 默认：false。"
+          "description": "必须为 false；独立 NX/副本试跑被实时可见执行规则禁用。 默认：false。"
         },
         "approval_id": {
           "type": "string",
@@ -13568,7 +13574,7 @@
   },
   {
     "name": "nx_batch",
-    "description": "同一工作部件上的批量事务，执行前建立 UndoMark，任一步失败则整体回滚。steps 按顺序执行，支持 {$ref:'0.data.tag',as:'string'} 引用前序结果。拒绝开关件、保存、导出、外部脚本、递归批处理。只回滚 NX 模型；不是磁盘文件事务。长批次用 nx_job 提交。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{\"steps\":[{\"tool\":\"nx_block\",\"arguments\":{\"x\":0,\"y\":0,\"z\":0,\"l\":10,\"w\":20,\"h\":30}}]}。反例：不能纳入保存、导出、开关件或任意脚本。",
+    "description": "兼容名保留但服务端已禁用批量模型写入。请在交互 NX 主线程中一次执行一个可观察步骤，读回结果后再继续。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{\"steps\":[{\"tool\":\"nx_block\",\"arguments\":{\"x\":0,\"y\":0,\"z\":0,\"l\":10,\"w\":20,\"h\":30}}]}。反例：服务端已禁用批量模型写入，改为前台逐步执行并读回。",
     "inputSchema": {
       "type": "object",
       "required": [
@@ -13651,7 +13657,7 @@
   },
   {
     "name": "nx_undo",
-    "description": "撤销当前 NX 会话的可见操作；默认撤销最近 1 个 UndoMark。mark_id 可精确撤销 nx_batch 返回的事务。该动作修改模型，先确认撤销范围；无法撤销磁盘保存或导出。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{\"steps\":1}。反例：不能用模型Undo恢复磁盘覆盖。",
+    "description": "撤销当前 NX 会话中最近的可见模型操作；默认撤销最近 1 个 UndoMark，可用 mark_id 指定工具返回的撤销点。先核对撤销范围；无法撤销磁盘保存或导出。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{\"steps\":1}。反例：不能用模型Undo恢复磁盘覆盖。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -13714,7 +13720,7 @@
   },
   {
     "name": "nx_job",
-    "description": "长任务异步执行。submit 提交一个工具调用并立即返回 job_id；status/result/list 查询持久化状态与进度；cancel 取消排队任务或在下一个工步停止。NX 原生调用期间不可强制终止。所有 NX 写操作串行化。支持 MCP notifications/progress，客户端提交 _meta.progressToken。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{\"action\":\"submit\",\"tool\":\"nx_query\",\"arguments\":{\"kind\":\"diagnostics\"}}。反例：cancel不是强杀原生NX调用。",
+    "description": "后台任务仅允许只读工具。submit 提交只读调用并返回 job_id；status/result/list 查询持久化状态与进度；cancel 取消排队任务或请求停止。模型写入由服务端拒绝。支持 MCP notifications/progress，客户端提交 _meta.progressToken。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{\"action\":\"submit\",\"tool\":\"nx_query\",\"arguments\":{\"kind\":\"diagnostics\"}}。反例：后台仅允许只读查询，模型写入会被服务端拒绝。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -13728,11 +13734,11 @@
             "cancel"
           ],
           "default": "status",
-          "description": "submit 提交后台任务，status 查状态，result 查终态，list 列任务，cancel 请求取消；运行中的原生调用不能强制中断。 默认：\"status\"。"
+          "description": "submit 仅提交只读工具；status 查状态，result 查终态，list 列任务，cancel 请求取消。写任务由服务端拒绝。 默认：\"status\"。"
         },
         "tool": {
           "type": "string",
-          "description": "submit 时运行的规范工具名；权限与确认规则与同步调用相同。"
+          "description": "submit 时运行的规范只读工具名；模型写入与受控执行入口不能作为后台任务。"
         },
         "arguments": {
           "type": "object",
@@ -13884,6 +13890,525 @@
       "destructiveHint": true,
       "idempotentHint": false,
       "openWorldHint": true
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "ok",
+        "data",
+        "meta",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "data": {},
+        "meta": {
+          "type": "object"
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_skill_search",
+    "description": "写代码前先查 skill 库。按中文意图检索已验证的 skill/扩展工具；命中 verified skill 时返回模板路径和参数约定，直接走参数化调用。未命中才允许走 nx_api_search/member → 最小代码 → prepare/execute 路径。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intent": {
+          "type": "string",
+          "description": "中文意图关键词，如'变半径圆角' '压死边展开' 'EdgeBlend'"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "any",
+            "verified",
+            "draft"
+          ],
+          "default": "any",
+          "description": "只返回指定状态的 skill；默认返回全部"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 5,
+          "description": "本页最大记录数。 默认：5。"
+        }
+      },
+      "required": [
+        "intent"
+      ]
+    },
+    "annotations": {
+      "title": "nx_skill_search",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "ok",
+        "data",
+        "meta",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "data": {},
+        "meta": {
+          "type": "object"
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_skill_status",
+    "description": "查询一个 skill 的状态、版本、哈希、前置/后置条件、金样例列表。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "skill 名称，如 nx_user_edge_blend"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "annotations": {
+      "title": "nx_skill_status",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "ok",
+        "data",
+        "meta",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "data": {},
+        "meta": {
+          "type": "object"
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_skill_accept",
+    "description": "对 draft skill 运行离线结构检查。实机验收遵循逐步审批、执行和读回流程。offline=true 校验清单和输入结构，验证状态保持 draft。verified 需要独立的实机验收证据。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "skill 名称"
+        },
+        "offline": {
+          "type": "boolean",
+          "default": false,
+          "description": "true 时不连 NX，只验证清单结构和静态分析"
+        },
+        "idempotency_runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "default": 3,
+          "description": "每个 golden case 重复执行次数以验证幂等性"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "annotations": {
+      "title": "nx_skill_accept",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "ok",
+        "data",
+        "meta",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "data": {},
+        "meta": {
+          "type": "object"
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_skill_promote",
+    "description": "把通过验收门的 skill 状态从 draft/failed 提升到 verified，并固化脚本哈希。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "对象或新特征名称；留空时采用工具默认名称。"
+        },
+        "gate_run_id": {
+          "type": "string",
+          "description": "nx_skill_accept 返回的 gate_run_id"
+        }
+      },
+      "required": [
+        "name",
+        "gate_run_id"
+      ]
+    },
+    "annotations": {
+      "title": "nx_skill_promote",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "ok",
+        "data",
+        "meta",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "data": {},
+        "meta": {
+          "type": "object"
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_skill_deprecate",
+    "description": "将 skill 标记为 deprecated，从检索结果中隐藏但保留历史记录。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "对象或新特征名称；留空时采用工具默认名称。"
+        },
+        "reason": {
+          "type": "string",
+          "description": "reason 参数；类型 string；可选，省略时使用工具默认行为。"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "annotations": {
+      "title": "nx_skill_deprecate",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "ok",
+        "data",
+        "meta",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "data": {},
+        "meta": {
+          "type": "object"
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_step",
+    "description": "逐步建模回执。status 查看最近步骤；读回并向用户汇报后，用 ack 和 step_id 确认该步。下一写步在确认前被拒绝。窗口可被其他应用遮挡。",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "status",
+            "ack",
+            "recover"
+          ],
+          "default": "status",
+          "description": "status 读回状态；ack 确认该步；recover 在检查异常后的当前模型后恢复回执。"
+        },
+        "step_id": {
+          "type": "string",
+          "description": "写调用 meta.step 返回的步骤编号，ack/recover 时必填。"
+        },
+        "state_revision": {
+          "type": "string",
+          "description": "显式接受手动变化或恢复异常回执时，原样提交 status 最新读回的 current.state_revision。"
+        }
+      }
+    },
+    "annotations": {
+      "title": "nx_step",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "ok",
+        "data",
+        "meta",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "data": {},
+        "meta": {
+          "type": "object"
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_tools_load",
+    "description": "按需加载工具域组（L0 管理工具）。group=域组名，列出可用组；任意时刻可见工具 ≤ L0+所有加载组合计 20 个。可用组：毛坯/草图/扫掠/细节/阵列/曲线/片体/工艺/分析/枚举/精修/部件/出图。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string",
+          "description": "要加载的域组名称，或留空列出所有可用组及已加载状态。"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "nx_tools_load",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "ok",
+        "data",
+        "meta",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "data": {},
+        "meta": {
+          "type": "object"
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "nx_tools_unload",
+    "description": "卸载已加载的工具域组以释放 schema 空间。group=域组名；不填列出已加载组；all=true 清空所有已加载组。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string",
+          "description": "要卸载的域组名称，留空表示列出已加载组。"
+        },
+        "all": {
+          "type": "boolean",
+          "description": "为 true 时一次卸载全部已加载域组。"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "title": "nx_tools_unload",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "outputSchema": {
       "type": "object",

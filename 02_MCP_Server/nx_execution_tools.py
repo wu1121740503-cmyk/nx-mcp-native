@@ -19,7 +19,7 @@ STORE = Path(os.environ.get("NX_MCP_EXECUTION_DIR", str(Path(bridge.BASE) / "exe
 LEVELS = {"readonly": 0, "write": 1, "save": 2}
 TOOL = {
     "name": "nx_run_journal",
-    "description": "受控通用 NXOpen Python 执行入口。先 action=prepare 提交代码、args、permission，展示绑定代码与目标的计划。必须取得用户对计划的确认，再 action=execute 提交 approval_id、confirmation、confirmed_by，禁止助手自行确认。支持顶层 return 返回 JSON、脚本 result 和 entry_point(args)。readonly 成功后撤销，write 保留成功建模，save 可保存。所有执行前创建 UndoMark，异常回滚。timeout 为 Python 截止时间，原生调用返回后生效。dry_run 当前禁用，写操作只在前台 NX 中执行。action=result/audit 查询结果与审计。",
+    "description": "受控通用 NXOpen Python 执行入口。先 action=prepare 提交代码、args、permission，展示绑定代码与目标的计划。必须取得用户对计划的确认，再 action=execute 提交 approval_id、confirmation、confirmed_by，禁止助手自行确认。支持顶层 return 返回 JSON、脚本 result 和 entry_point(args)。readonly 成功后撤销，write 保留成功建模，save 可保存。所有执行前创建 UndoMark，异常回滚。timeout 为 Python 截止时间，原生调用返回后生效。dry_run 当前禁用，写操作只在交互 NX 主线程中执行。action=result/audit 查询结果与审计。",
     "inputSchema": {"type": "object", "additionalProperties": False, "properties": {
         "action": {"type": "string", "enum": ["prepare", "execute", "result", "audit"], "default": "prepare"},
         "code": {"type": "string"}, "file": {"type": "string"},
@@ -80,6 +80,15 @@ def _review(source, style, entry_point, permission):
             style = "body"
     wrapped = source if style == "script" else "def __nx_run__(args, parameters):\n" + "\n".join("    " + line for line in source.splitlines()) + "\n"
     tree = ast.parse(wrapped)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            modules = [item.name for item in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+            if any(module.split(".")[0] in {"threading", "_thread", "multiprocessing", "subprocess", "concurrent", "asyncio"} for module in modules):
+                raise ValueError("SINGLE_STEP_REQUIRED: background threads and child processes are disabled for modeling journals")
+        if isinstance(node, (ast.For, ast.While, ast.AsyncFor, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            if any(isinstance(child, ast.Call) and isinstance(child.func, ast.Attribute)
+                   and child.func.attr.lower().startswith("commit") for child in ast.walk(node)):
+                raise ValueError("SINGLE_STEP_REQUIRED: split repeated Builder commits into individual approved steps")
     if entry_point and (style != "script" or not entry_point.isidentifier()):
         raise ValueError("entry_point requires script style and a global function name")
     findings, required = [], 0
@@ -104,6 +113,10 @@ def _review(source, style, entry_point, permission):
                 if module.split(".")[0] not in ("NXOpen", "math", "json", "time", "sys", "statistics", "collections", "itertools", "functools", "decimal", "fractions"):
                     required = 2
                     findings.append({"line": node.lineno, "import": module, "required": "save"})
+    commit_calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute) and node.func.attr.lower().startswith("commit")]
+    if len(commit_calls) > 1:
+        raise ValueError("SINGLE_STEP_REQUIRED: use one Builder commit per approved journal")
     if LEVELS[permission] < required:
         raise ValueError("Static review requires %s permission for %s" % ("save" if required == 2 else "write", findings[:10]))
     return style, findings
@@ -132,7 +145,7 @@ def _prepare(arguments, locations):
     target = _context()
     dry_run = arguments.get("dry_run", False)
     if dry_run:
-        raise ValueError("dry_run 已按实时可见建模规则禁用；请在前台 NX 会话中逐步执行")
+        raise ValueError("dry_run 已按实时可见建模规则禁用；请在交互 NX 会话中逐步执行")
     part = arguments.get("part") or target.get("path")
     if arguments.get("part") and not dry_run and os.path.normcase(os.path.abspath(part)) != os.path.normcase(target.get("path") or ""):
         raise ValueError("Live execution part must match the NX work part")
@@ -208,7 +221,7 @@ def _execute(arguments):
                 raise ValueError("Approval is missing or already consumed. Query result before preparing a new run.")
             plan = json.loads(row[1])
             if plan.get("dry_run"):
-                raise ValueError("dry_run 已按实时可见建模规则禁用；请在前台 NX 会话中逐步执行")
+                raise ValueError("dry_run 已按实时可见建模规则禁用；请在交互 NX 会话中逐步执行")
             if arguments.get("confirmation") != plan["confirmation"] or not arguments.get("confirmed_by", "").strip():
                 raise ValueError("Provide the exact plan confirmation and confirmed_by")
             if time.time() > plan["expires_at"]:
@@ -323,7 +336,7 @@ def call_execution_tool(arguments, locations):
         json.dumps(arguments.get("args", {}), allow_nan=False)
         action = arguments.get("action", "prepare")
         if arguments.get("dry_run", False):
-            raise ValueError("dry_run 已按实时可见建模规则禁用；请在前台 NX 会话中逐步执行")
+            raise ValueError("dry_run 已按实时可见建模规则禁用；请在交互 NX 会话中逐步执行")
         if action == "prepare":
             result = _prepare(arguments, locations)
         elif action == "execute":

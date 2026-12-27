@@ -1,4 +1,4 @@
-# NX MCP 2.3.0 · 155 个规范工具
+# NX MCP 3.0.2 · 163 个规范工具
 
 工具数量由注册表生成。全部工具提供 annotations、outputSchema 和参数说明。调用统一返回 `{ok,data,meta,error}`；`error.hint` 给出恢复建议。
 
@@ -6,7 +6,7 @@
 
 | 工具 | 用途 | 参数（*必填） | 只读 |
 |---|---|---|---|
-| `nx_status` | 检查 NX 的连接、桥类型和工作部件，同时显示 Python 服务的安装路径缓存。Check connection, bridge, work part and cached locations. | — | 是 |
+| `nx_status` | 检查 NX 的连接、桥类型和工作部件，同时显示 Python 服务的安装路径缓存。Check connection, bridge, work part and cached locations. | `focus_once` | 是 |
 | `nx_locations` | 查看固化的位置缓存（首次探测后固定）：NX exe/安装目录/startup 桥 DLL/模板/桥队列/工作区路径。日常直接用，不重新探测。 | — | 是 |
 | `nx_rediscover` | 【仅用户明确要求重新找位置时调用】丢弃位置缓存，按 环境变量→注册表→目录扫描 四层重新探测 NX 安装路径并写回 nx_locations.json。 | — | 否 |
 | `nx_block` | 在 NX 里建一个长方体（mm）：origin=(x,y,z) 为最小角点，l/w/h 为长宽高。每建一块视图会自动适应，界面可见。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{"name":"粗坯","x":0,"y":0,"z":0,"l":40,"w":30,"h":10}。反例：l/w/h 不能为零或负数。 | `x`*, `y`*, `z`*, `l`*, `w`*, `h`*, `name` | 否 |
@@ -98,7 +98,7 @@
 | `nx_face_min_radius` | 【P2 最小曲率半径】遍历体内每个面做 UV 网格采样，取主曲率半径最小值，回传 minRadius(mm)、所在 faceIdx、坐标 at，以及小于 limit 的面清单。用于冲压可行性：最小半径太小会开裂或无法脱模。body 传实体/片体名；samples 每面网格边数（默认18）；limit 报告阈值 mm（0=只报全局最小）。 | `body`*, `samples`, `limit` | 是 |
 | `nx_section_deviation` | 【P2 截面偏差】沿曲线/边采样，逐点算到参照对象的最小距离，回传 max/avg/rms/min(mm)、超差点数、最差点坐标。正向设计时用「截面线↔理论线」做偏差，替代点云偏差。curve 传曲线/边 tag；ref 传参照曲线/边/面/体；samples 采样数（默认100）；tol 公差 mm（默认0.05）。 | `curve`*, `ref`*, `samples`, `tol` | 是 |
 | `nx_extract_sheet` | 【抽取面为片体】把实体的面抽取成独立片体。nx_match_edge / nx_smooth_pole 这类曲面编辑工具只接受片体，直接传实体边会报 'edge ... suppressed or modeled away'，所以先用本命令抽成片体再编辑。face 传面 tag；或 body 传体 tag（all=1 抽全部面，默认只抽第一个面）。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 | `face`, `body`, `all` | 否 |
-| `nx_run_journal` | 受控通用 NXOpen Python 执行入口。先 action=prepare 提交代码、args、permission，展示绑定代码与目标的计划。必须取得用户对计划的确认，再 action=execute 提交 approval_id、confirmation、confirmed_by，禁止助手自行确认。支持顶层 return 返回 JSON、脚本 result 和 entry_point(args)。readonly 成功后撤销，write 保留成功建模，save 可保存。所有执行前创建 UndoMark，异常回滚。timeout 为 Python 截止时间，原生调用返回后生效。dry_run 在独立 NX 中试跑磁盘副本。action=result/audit 查询结果与审计。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{"action":"prepare","code":"return {\"value\":args[\"value\"]}","args":{"value":1},"permission":"readonly"}。反例：禁止助手自行确认代码计划；write等级不能保存文件。 | `action`, `code`, `file`, `args`, `permission`, `style`, `entry_point`, `name`, `part`, `save_path`, `timeout`, `wait`, `dry_run`, `approval_id`, `confirmation`, `confirmed_by`, `run_id`, `output_limit`, `limit` | 否 |
+| `nx_run_journal` | 受控通用 NXOpen Python 执行入口。先 action=prepare 提交代码、args、permission，展示绑定代码与目标的计划。必须取得用户对计划的确认，再 action=execute 提交 approval_id、confirmation、confirmed_by，禁止助手自行确认。支持顶层 return 返回 JSON、脚本 result 和 entry_point(args)。readonly 成功后撤销，write 保留成功建模，save 可保存。所有执行前创建 UndoMark，异常回滚。timeout 为 Python 截止时间，原生调用返回后生效。dry_run 当前禁用，写操作只在交互 NX 主线程中执行。action=result/audit 查询结果与审计。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{"action":"prepare","code":"return {\"value\":args[\"value\"]}","args":{"value":1},"permission":"readonly"}。反例：禁止助手自行确认代码计划；write等级不能保存文件。 | `action`, `code`, `file`, `args`, `permission`, `style`, `entry_point`, `name`, `part`, `save_path`, `timeout`, `wait`, `dry_run`, `approval_id`, `confirmation`, `confirmed_by`, `run_id`, `output_limit`, `limit` | 否 |
 | `nx_edges` | 【边枚举】列出实体/片体的全部边：tag、长度、相邻面 tag。nx_continuity_check / nx_blend_variable / nx_match_edge 都要传边 tag，先调它拿。body 传实体/片体名或 tag；max 最多返回条数（默认200）。 | `body`*, `max` | 是 |
 | `nx_faces` | 【面枚举】列出实体/片体的全部面：tag、面类型（22=平面）、面积。nx_zebra 的 faces / nx_deviation 的 tfaces / nx_match_edge 的 target 都要传面 tag。body 传实体/片体名或 tag；max 最多返回条数（默认200）。 | `body`*, `max` | 是 |
 | `nx_dressup` | 自动逐组试圆角半径。每个候选有独立 UndoMark，失败即回滚后试下一个；任一组全失败则整次事务回滚。返回每次尝试和最终半径。例：groups=[{"edges":["123"],"radii":[2,1,0.5]}]；反例：不得混入未经查询的边序号。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 | `groups`*, `tolerance`, `angle_tolerance` | 否 |
@@ -156,11 +156,19 @@
 | `nx_api_pattern` | 检索项目常见问题、实测 API 陷阱与使用模式，返回本地文档来源和行号。资料保留原有版本与历史验证背景。 | `query`*, `limit` | 是 |
 | `nx_uf_doc` | 检索 UF C API 完整签名、参数方向与说明，同时搜索 UF 参考手册。可传函数名或关键词。 | `query`*, `limit` | 是 |
 | `nx_query` | 通用只读精确查询：expressions 表达式、attributes 属性、assembly 装配树、bom 按原型和引用集汇总的出现次数、diagnostics 特征失败诊断、layers 图层、dependencies 特征与表达式直接依赖。全部返回 JSON 原生类型；offset/limit 分页，fields 白名单字段投影，name_contains 不区分大小写过滤。坐标采用工作部件单位；装配 position/orientation 为工作装配绝对变换，嵌套组件已包含祖先变换。不会自动加载组件、更新或保存模型。示例 {kind:'expressions',fields:['tag','name','value'],limit:50}；反例：不能把 fields 当代码执行。BOM occurrences 是结构出现次数，不冒充 Teamcenter/物料实数数量。 示例（占位 tag 必须替换）：{"kind":"expressions","fields":["tag","name","value"],"limit":20}。反例：fields 不是可执行表达式。 | `kind`*, `offset`, `limit`, `fields`, `name_contains`, `object_tags`, `root_tag`, `max_depth`, `include_suppressed`, `leaf_only`, `only_failed`, `include_empty`, `direction`, `wait` | 是 |
-| `nx_batch` | 同一工作部件上的批量事务，执行前建立 UndoMark，任一步失败则整体回滚。steps 按顺序执行，支持 {$ref:'0.data.tag',as:'string'} 引用前序结果。拒绝开关件、保存、导出、外部脚本、递归批处理。只回滚 NX 模型；不是磁盘文件事务。长批次用 nx_job 提交。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{"steps":[{"tool":"nx_block","arguments":{"x":0,"y":0,"z":0,"l":10,"w":20,"h":30}}]}。反例：不能纳入保存、导出、开关件或任意脚本。 | `steps`*, `name` | 否 |
-| `nx_undo` | 撤销当前 NX 会话的可见操作；默认撤销最近 1 个 UndoMark。mark_id 可精确撤销 nx_batch 返回的事务。该动作修改模型，先确认撤销范围；无法撤销磁盘保存或导出。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{"steps":1}。反例：不能用模型Undo恢复磁盘覆盖。 | `steps`, `mark_id` | 否 |
-| `nx_job` | 长任务异步执行。submit 提交一个工具调用并立即返回 job_id；status/result/list 查询持久化状态与进度；cancel 取消排队任务或在下一个工步停止。NX 原生调用期间不可强制终止。所有 NX 写操作串行化。支持 MCP notifications/progress，客户端提交 _meta.progressToken。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{"action":"submit","tool":"nx_query","arguments":{"kind":"diagnostics"}}。反例：cancel不是强杀原生NX调用。 | `action`, `tool`, `arguments`, `job_id`, `limit` | 否 |
+| `nx_batch` | 兼容名保留但服务端已禁用批量模型写入。请在交互 NX 主线程中一次执行一个可观察步骤，读回结果后再继续。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{"steps":[{"tool":"nx_block","arguments":{"x":0,"y":0,"z":0,"l":10,"w":20,"h":30}}]}。反例：服务端已禁用批量模型写入，改为前台逐步执行并读回。 | `steps`*, `name` | 否 |
+| `nx_undo` | 撤销当前 NX 会话中最近的可见模型操作；默认撤销最近 1 个 UndoMark，可用 mark_id 指定工具返回的撤销点。先核对撤销范围；无法撤销磁盘保存或导出。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{"steps":1}。反例：不能用模型Undo恢复磁盘覆盖。 | `steps`, `mark_id` | 否 |
+| `nx_job` | 后台任务仅允许只读工具。submit 提交只读调用并返回 job_id；status/result/list 查询持久化状态与进度；cancel 取消排队任务或请求停止。模型写入由服务端拒绝。支持 MCP notifications/progress，客户端提交 _meta.progressToken。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 示例（占位 tag 必须替换）：{"action":"submit","tool":"nx_query","arguments":{"kind":"diagnostics"}}。反例：后台仅允许只读查询，模型写入会被服务端拒绝。 | `action`, `tool`, `arguments`, `job_id`, `limit` | 否 |
 | `nx_doctor` | 只读自检：NX 桥响应、安装路径、DLL/查询索引/用户扩展、工具注解与参数说明覆盖率，以及 JSONL 日志目录。返回分项状态和修复提示；不修改模型。deep=true 运行 SQLite quick_check。 示例（占位 tag 必须替换）：{"deep":false}。反例：healthy不代表用户模型已完成质量验收。 | `deep` | 是 |
 | `nx_extension` | 用户工具热插拔管理。list 查看加载情况，reload 重新扫描任意数量 JSON 清单，template 生成中文只读模板。清单仅声明工具，不在加载时执行 Python；调用工具进入受控 prepare，仍需用户确认后 execute。 示例（占位 tag 必须替换）：{"action":"template","name":"nx_user_model_stats"}。反例：不能覆盖内置规范工具名；加载清单不会直接执行代码。 | `action`, `name` | 否 |
+| `nx_skill_search` | 写代码前先查 skill 库。按中文意图检索已验证的 skill/扩展工具；命中 verified skill 时返回模板路径和参数约定，直接走参数化调用。未命中才允许走 nx_api_search/member → 最小代码 → prepare/execute 路径。 | `intent`*, `status`, `limit` | 是 |
+| `nx_skill_status` | 查询一个 skill 的状态、版本、哈希、前置/后置条件、金样例列表。 | `name`* | 是 |
+| `nx_skill_accept` | 对 draft skill 运行离线结构检查。实机验收遵循逐步审批、执行和读回流程。offline=true 校验清单和输入结构，验证状态保持 draft。verified 需要独立的实机验收证据。 | `name`*, `offline`, `idempotency_runs` | 是 |
+| `nx_skill_promote` | 把通过验收门的 skill 状态从 draft/failed 提升到 verified，并固化脚本哈希。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 | `name`*, `gate_run_id`* | 否 |
+| `nx_skill_deprecate` | 将 skill 标记为 deprecated，从检索结果中隐藏但保留历史记录。 长度默认工作部件单位，角度为度；先核对输入和 tag，失败查看 error.hint。 | `name`*, `reason` | 否 |
+| `nx_step` | 逐步建模回执。status 查看最近步骤；读回并向用户汇报后，用 ack 和 step_id 确认该步。下一写步在确认前被拒绝。窗口可被其他应用遮挡。 | `action`, `step_id`, `state_revision` | 是 |
+| `nx_tools_load` | 按需加载工具域组（L0 管理工具）。group=域组名，列出可用组；任意时刻可见工具 ≤ L0+所有加载组合计 20 个。可用组：毛坯/草图/扫掠/细节/阵列/曲线/片体/工艺/分析/枚举/精修/部件/出图。 | `group` | 是 |
+| `nx_tools_unload` | 卸载已加载的工具域组以释放 schema 空间。group=域组名；不填列出已加载组；all=true 清空所有已加载组。 | `group`, `all` | 是 |
 
 ## 兼容别名
 

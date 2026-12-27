@@ -1,16 +1,8 @@
 [mcp_servers.nx]
-
-command = "C:\\Python314\\python.exe"
-
-args = ["-B", "C:\\Users\\YOUR_USER\\AppData\\Local\\nx-mcp\\nx_mcp_server.py"]
-
+command = "python"
+args = ["-B", "C:\\NX-MCP\\nx-mcp\\nx_mcp_server.py"]
 startup_timeout_sec = 20
-
 tool_timeout_sec = 180
 
-
-
 [mcp_servers.nx.env]
-
-NX_MCP_NX_BASE = "D:\\Program Files\\Siemens\\DesigncenterNX2512"
-
+NX_MCP_NX_BASE = "C:\\Program Files\\Siemens\\Designcenter2612"

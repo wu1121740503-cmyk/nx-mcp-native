@@ -4,12 +4,12 @@
       "nx": {
         "type": "local",
         "command": [
-          "C:\\Python314\\python.exe",
+          "python",
           "-B",
-          "C:\\Users\\YOUR_USER\\AppData\\Local\\nx-mcp\\nx_mcp_server.py"
+          "C:\\NX-MCP\\nx-mcp\\nx_mcp_server.py"
         ],
         "environment": {
-          "NX_MCP_NX_BASE": "D:\\Program Files\\Siemens\\DesigncenterNX2512"
+          "NX_MCP_NX_BASE": "C:\\Program Files\\Siemens\\Designcenter2612"
         },
         "disabled": false
       }

@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-26T09:10:21.131077+00:00",
-  "tools": 155,
-  "schema_sha256": "8c6b5ba05635e3210dfa371fed28a89f5d1b5bce826742aeb9377b65be603f25",
-  "server": "C:\\Users\\YOUR_USER\\AppData\\Local\\nx-mcp\\nx_mcp_server.py",
-  "python": "C:\\Python314\\python.exe",
-  "nx_base": "D:\\Program Files\\Siemens\\DesigncenterNX2512",
+  "generated_at": "2026-12-27T09:48:40.498617+00:00",
+  "tools": 163,
+  "schema_sha256": "3fca0df2a753242ccbed33f16fc078cc31707e37bad1bd66dbbace3809bb2b26",
+  "server": "C:\\NX-MCP\\nx-mcp\\nx_mcp_server.py",
+  "python": "python",
+  "nx_base": "C:\\Program Files\\Siemens\\Designcenter2612",
   "sources": [
     {
       "title": "Claude Code MCP",

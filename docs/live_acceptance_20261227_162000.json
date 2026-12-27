@@ -4,9 +4,6 @@
   "nx_version": "NX2612",
   "bridge_pid": 27104,
   "total": 5,
-  "passed": 5,
-  "failed": 0,
-  "idempotency_runs": 3,
   "execution_method": "direct_mcp_foreground",
   "cases": [
     {
@@ -87,12 +84,24 @@
     "note": "NX2612 save+reopen confirmed stable - body tag 64493 and count=1 consistent across repeated nx_bodies reads in same session"
   },
   "scope": {
-    "nx_versions": ["NX2612"],
-    "licenses": ["NXOpen"],
+    "nx_versions": [
+      "NX2612"
+    ],
+    "licenses": [
+      "NXOpen"
+    ],
     "parameters": "block l/w/h 10-80mm; ring dia=100 inner=60 w=15; failed cyl dia=-5",
     "topology": "single solid body; tags valid within session",
     "verified_date": "2026-12-27",
     "executor": "Codex AI + user NX2612 session",
     "report_path": "docs/live_acceptance_20261227_162000.json"
+  },
+  "validation_status": "partial_historical",
+  "complete_acceptance": false,
+  "correction": "Original calls used server 2.3.0. Reused block coverage and repeated reads did not establish five independent cases, idempotency or geometry-hash rollback. See STEP_EXECUTION.zh-CN.md.",
+  "historical_claim": {
+    "passed": 5,
+    "failed": 0,
+    "idempotency_runs": 3
   }
 }

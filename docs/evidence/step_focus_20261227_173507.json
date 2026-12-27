@@ -1,0 +1,1030 @@
+{
+  "version": "3.0.2",
+  "pid": 27104,
+  "nx_base": "F:\\Program Files\\Siemens\\Designcenter2612",
+  "window_thread_id": 3292,
+  "started_at": "20261227_173507",
+  "focus_once": {
+    "pid": 27104,
+    "foreground": false,
+    "main_hwnd": 333044,
+    "ui_thread_id": 3292,
+    "modal": false,
+    "focus_requested": true,
+    "activated": true,
+    "always_on_top": false
+  },
+  "events": [
+    {
+      "tool": "nx_new_part",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "opened": "C:\\NX_MCP_WORKSPACE\\step_focus_20261227_173507.prt"
+        },
+        "meta": {
+          "step": {
+            "step_id": "f6c139f985284ee2ae738839651f2b5d",
+            "tool": "nx_new_part",
+            "pid": 27104,
+            "status": "awaiting_ack",
+            "started_at": 1798364108.5389287,
+            "counts_before": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 0
+            },
+            "part_before": 65417,
+            "ok": true,
+            "elapsed_ms": 1458.851,
+            "counts_after": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 1
+            },
+            "delta": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 1
+            },
+            "created_features": [
+              {
+                "tag": 65664,
+                "name": "基准坐标系(0)"
+              }
+            ],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": null,
+            "undo_mark": null,
+            "state_revision": "18927c0eb9dc94e3b3efcf634a856e54eb68acd1e7f20e84c3a086cfca4fe0e6"
+          },
+          "tool": "nx_new_part",
+          "version": "3.0.2",
+          "elapsed_ms": 2119.667
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_step",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "step": {
+            "step_id": "f6c139f985284ee2ae738839651f2b5d",
+            "tool": "nx_new_part",
+            "pid": 27104,
+            "status": "acknowledged",
+            "started_at": 1798364108.5389287,
+            "counts_before": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 0
+            },
+            "part_before": 65417,
+            "ok": true,
+            "elapsed_ms": 1458.851,
+            "counts_after": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 1
+            },
+            "delta": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 1
+            },
+            "created_features": [
+              {
+                "tag": 65664,
+                "name": "基准坐标系(0)"
+              }
+            ],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": null,
+            "undo_mark": null,
+            "state_revision": "18927c0eb9dc94e3b3efcf634a856e54eb68acd1e7f20e84c3a086cfca4fe0e6",
+            "acknowledged_at": 1798364111.5222445
+          }
+        },
+        "meta": {
+          "tool": "nx_step",
+          "version": "3.0.2",
+          "elapsed_ms": 506.395
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_block",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "feature": "STEP_BLOCK",
+          "tag": 65657,
+          "write_summary": {
+            "before": {
+              "action": "begin",
+              "mark_id": 180,
+              "part_tag": 65474,
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 1,
+              "last_feature_timestamp": 0,
+              "created_features": [],
+              "body_check": {
+                "checked": 0,
+                "fault_count": 0,
+                "error_count": 0,
+                "status": "not_checked",
+                "passed": null
+              },
+              "visible_marks_before": [
+                173
+              ],
+              "marks_recycled": false
+            },
+            "after": {
+              "action": "commit",
+              "mark_id": 180,
+              "part_tag": 65474,
+              "bodies": 1,
+              "faces": 6,
+              "edges": 12,
+              "features": 2,
+              "last_feature_timestamp": 1,
+              "created_features": [
+                {
+                  "tag": 65657,
+                  "name": "块(1)"
+                }
+              ],
+              "body_check": {
+                "checked": 1,
+                "fault_count": 0,
+                "error_count": 0,
+                "status": "checked",
+                "passed": true
+              },
+              "visible_marks_before": [],
+              "marks_recycled": false
+            },
+            "delta": {
+              "bodies": 1,
+              "faces": 6,
+              "edges": 12,
+              "features": 1
+            },
+            "undo_mark": 180,
+            "created_features": [
+              {
+                "tag": 65657,
+                "name": "块(1)"
+              }
+            ],
+            "body_check": {
+              "checked": 1,
+              "fault_count": 0,
+              "error_count": 0,
+              "status": "checked",
+              "passed": true
+            }
+          }
+        },
+        "meta": {
+          "step": {
+            "step_id": "75178bfb6e704572bc4230fde884c1e6",
+            "tool": "nx_block",
+            "pid": 27104,
+            "status": "awaiting_ack",
+            "started_at": 1798364112.150623,
+            "counts_before": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 1
+            },
+            "part_before": 65474,
+            "ok": true,
+            "elapsed_ms": 1823.691,
+            "counts_after": {
+              "bodies": 1,
+              "faces": 6,
+              "edges": 12,
+              "features": 2
+            },
+            "delta": {
+              "bodies": 1,
+              "faces": 6,
+              "edges": 12,
+              "features": 1
+            },
+            "created_features": [
+              {
+                "tag": 65657,
+                "name": "块(1)"
+              }
+            ],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": {
+              "checked": 1,
+              "fault_count": 0,
+              "error_count": 0,
+              "status": "checked",
+              "passed": true
+            },
+            "undo_mark": 180,
+            "state_revision": "0d393a06d053533e2175bba2ef97186360907e903d85420c20405a9e3d159220"
+          },
+          "tool": "nx_block",
+          "version": "3.0.2",
+          "elapsed_ms": 2465.614
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_cyl",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": false,
+        "data": null,
+        "meta": {
+          "tool": "nx_cyl",
+          "version": "3.0.2",
+          "elapsed_ms": 4.147
+        },
+        "error": {
+          "code": "STEP_ACK_REQUIRED",
+          "message": "先读回并汇报步骤 75178bfb6e704572bc4230fde884c1e6，再调用 nx_step ack；下一写步已暂停",
+          "hint": "读取 nx_step status 检查待确认步骤；用 nx_doctor 或 nx_query diagnostics 检查实例与模型。"
+        }
+      }
+    },
+    {
+      "tool": "nx_bodies",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "count": 1,
+          "items": [
+            {
+              "tag": 65415,
+              "type": "solid",
+              "faces": 6
+            }
+          ]
+        },
+        "meta": {
+          "tool": "nx_bodies",
+          "version": "3.0.2",
+          "elapsed_ms": 123.174
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_step",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "step": {
+            "step_id": "75178bfb6e704572bc4230fde884c1e6",
+            "tool": "nx_block",
+            "pid": 27104,
+            "status": "acknowledged",
+            "started_at": 1798364112.150623,
+            "counts_before": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 1
+            },
+            "part_before": 65474,
+            "ok": true,
+            "elapsed_ms": 1823.691,
+            "counts_after": {
+              "bodies": 1,
+              "faces": 6,
+              "edges": 12,
+              "features": 2
+            },
+            "delta": {
+              "bodies": 1,
+              "faces": 6,
+              "edges": 12,
+              "features": 1
+            },
+            "created_features": [
+              {
+                "tag": 65657,
+                "name": "块(1)"
+              }
+            ],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": {
+              "checked": 1,
+              "fault_count": 0,
+              "error_count": 0,
+              "status": "checked",
+              "passed": true
+            },
+            "undo_mark": 180,
+            "state_revision": "0d393a06d053533e2175bba2ef97186360907e903d85420c20405a9e3d159220",
+            "acknowledged_at": 1798364115.7461483
+          }
+        },
+        "meta": {
+          "tool": "nx_step",
+          "version": "3.0.2",
+          "elapsed_ms": 629.474
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_cyl",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "feature": "STEP_CYLINDER",
+          "tag": 65810,
+          "write_summary": {
+            "before": {
+              "action": "begin",
+              "mark_id": 195,
+              "part_tag": 65474,
+              "bodies": 1,
+              "faces": 6,
+              "edges": 12,
+              "features": 2,
+              "last_feature_timestamp": 1,
+              "created_features": [],
+              "body_check": {
+                "checked": 0,
+                "fault_count": 0,
+                "error_count": 0,
+                "status": "not_checked",
+                "passed": null
+              },
+              "visible_marks_before": [
+                180,
+                173
+              ],
+              "marks_recycled": false
+            },
+            "after": {
+              "action": "commit",
+              "mark_id": 195,
+              "part_tag": 65474,
+              "bodies": 2,
+              "faces": 9,
+              "edges": 14,
+              "features": 3,
+              "last_feature_timestamp": 2,
+              "created_features": [
+                {
+                  "tag": 65810,
+                  "name": "圆柱(2)"
+                }
+              ],
+              "body_check": {
+                "checked": 1,
+                "fault_count": 0,
+                "error_count": 0,
+                "status": "checked",
+                "passed": true
+              },
+              "visible_marks_before": [],
+              "marks_recycled": false
+            },
+            "delta": {
+              "bodies": 1,
+              "faces": 3,
+              "edges": 2,
+              "features": 1
+            },
+            "undo_mark": 195,
+            "created_features": [
+              {
+                "tag": 65810,
+                "name": "圆柱(2)"
+              }
+            ],
+            "body_check": {
+              "checked": 1,
+              "fault_count": 0,
+              "error_count": 0,
+              "status": "checked",
+              "passed": true
+            }
+          }
+        },
+        "meta": {
+          "step": {
+            "step_id": "ed0241b9161a47b49e5e383ead047be8",
+            "tool": "nx_cyl",
+            "pid": 27104,
+            "status": "awaiting_ack",
+            "started_at": 1798364116.376059,
+            "counts_before": {
+              "bodies": 1,
+              "faces": 6,
+              "edges": 12,
+              "features": 2
+            },
+            "part_before": 65474,
+            "ok": true,
+            "elapsed_ms": 1706.869,
+            "counts_after": {
+              "bodies": 2,
+              "faces": 9,
+              "edges": 14,
+              "features": 3
+            },
+            "delta": {
+              "bodies": 1,
+              "faces": 3,
+              "edges": 2,
+              "features": 1
+            },
+            "created_features": [
+              {
+                "tag": 65810,
+                "name": "圆柱(2)"
+              }
+            ],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": {
+              "checked": 1,
+              "fault_count": 0,
+              "error_count": 0,
+              "status": "checked",
+              "passed": true
+            },
+            "undo_mark": 195,
+            "state_revision": "14ec670b40f5c16e49fa6608c01a68e239a0bd01cacb97edaba8bed47d9fb094"
+          },
+          "tool": "nx_cyl",
+          "version": "3.0.2",
+          "elapsed_ms": 2350.026
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_cyl",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": false,
+        "data": null,
+        "meta": {
+          "tool": "nx_cyl",
+          "version": "3.0.2",
+          "elapsed_ms": 4.656
+        },
+        "error": {
+          "code": "STEP_ACK_REQUIRED",
+          "message": "先读回并汇报步骤 ed0241b9161a47b49e5e383ead047be8，再调用 nx_step ack；下一写步已暂停",
+          "hint": "读取 nx_step status 检查待确认步骤；用 nx_doctor 或 nx_query diagnostics 检查实例与模型。"
+        }
+      }
+    },
+    {
+      "tool": "nx_bodies",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "count": 2,
+          "items": [
+            {
+              "tag": 65415,
+              "type": "solid",
+              "faces": 6
+            },
+            {
+              "tag": 65830,
+              "type": "solid",
+              "faces": 3
+            }
+          ]
+        },
+        "meta": {
+          "tool": "nx_bodies",
+          "version": "3.0.2",
+          "elapsed_ms": 123.114
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_step",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "step": {
+            "step_id": "ed0241b9161a47b49e5e383ead047be8",
+            "tool": "nx_cyl",
+            "pid": 27104,
+            "status": "acknowledged",
+            "started_at": 1798364116.376059,
+            "counts_before": {
+              "bodies": 1,
+              "faces": 6,
+              "edges": 12,
+              "features": 2
+            },
+            "part_before": 65474,
+            "ok": true,
+            "elapsed_ms": 1706.869,
+            "counts_after": {
+              "bodies": 2,
+              "faces": 9,
+              "edges": 14,
+              "features": 3
+            },
+            "delta": {
+              "bodies": 1,
+              "faces": 3,
+              "edges": 2,
+              "features": 1
+            },
+            "created_features": [
+              {
+                "tag": 65810,
+                "name": "圆柱(2)"
+              }
+            ],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": {
+              "checked": 1,
+              "fault_count": 0,
+              "error_count": 0,
+              "status": "checked",
+              "passed": true
+            },
+            "undo_mark": 195,
+            "state_revision": "14ec670b40f5c16e49fa6608c01a68e239a0bd01cacb97edaba8bed47d9fb094",
+            "acknowledged_at": 1798364119.8556743
+          }
+        },
+        "meta": {
+          "tool": "nx_step",
+          "version": "3.0.2",
+          "elapsed_ms": 628.44
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_ring",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "feature": "STEP_RING",
+          "tag": 65876,
+          "write_summary": {
+            "before": {
+              "action": "begin",
+              "mark_id": 209,
+              "part_tag": 65474,
+              "bodies": 2,
+              "faces": 9,
+              "edges": 14,
+              "features": 3,
+              "last_feature_timestamp": 2,
+              "created_features": [],
+              "body_check": {
+                "checked": 0,
+                "fault_count": 0,
+                "error_count": 0,
+                "status": "not_checked",
+                "passed": null
+              },
+              "visible_marks_before": [
+                195,
+                180,
+                173
+              ],
+              "marks_recycled": false
+            },
+            "after": {
+              "action": "commit",
+              "mark_id": 209,
+              "part_tag": 65474,
+              "bodies": 3,
+              "faces": 13,
+              "edges": 18,
+              "features": 6,
+              "last_feature_timestamp": 5,
+              "created_features": [
+                {
+                  "tag": 65856,
+                  "name": "圆柱(3)"
+                },
+                {
+                  "tag": 65900,
+                  "name": "圆柱(4)"
+                },
+                {
+                  "tag": 65943,
+                  "name": "减去(5)"
+                }
+              ],
+              "body_check": {
+                "checked": 1,
+                "fault_count": 0,
+                "error_count": 0,
+                "status": "checked",
+                "passed": true
+              },
+              "visible_marks_before": [],
+              "marks_recycled": false
+            },
+            "delta": {
+              "bodies": 1,
+              "faces": 4,
+              "edges": 4,
+              "features": 3
+            },
+            "undo_mark": 209,
+            "created_features": [
+              {
+                "tag": 65856,
+                "name": "圆柱(3)"
+              },
+              {
+                "tag": 65900,
+                "name": "圆柱(4)"
+              },
+              {
+                "tag": 65943,
+                "name": "减去(5)"
+              }
+            ],
+            "body_check": {
+              "checked": 1,
+              "fault_count": 0,
+              "error_count": 0,
+              "status": "checked",
+              "passed": true
+            }
+          }
+        },
+        "meta": {
+          "step": {
+            "step_id": "a8804303c16f43b49b51656de70b8ed3",
+            "tool": "nx_ring",
+            "pid": 27104,
+            "status": "awaiting_ack",
+            "started_at": 1798364120.486816,
+            "counts_before": {
+              "bodies": 2,
+              "faces": 9,
+              "edges": 14,
+              "features": 3
+            },
+            "part_before": 65474,
+            "ok": true,
+            "elapsed_ms": 1951.396,
+            "counts_after": {
+              "bodies": 3,
+              "faces": 13,
+              "edges": 18,
+              "features": 6
+            },
+            "delta": {
+              "bodies": 1,
+              "faces": 4,
+              "edges": 4,
+              "features": 3
+            },
+            "created_features": [
+              {
+                "tag": 65856,
+                "name": "圆柱(3)"
+              },
+              {
+                "tag": 65900,
+                "name": "圆柱(4)"
+              },
+              {
+                "tag": 65943,
+                "name": "减去(5)"
+              }
+            ],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": {
+              "checked": 1,
+              "fault_count": 0,
+              "error_count": 0,
+              "status": "checked",
+              "passed": true
+            },
+            "undo_mark": 209,
+            "state_revision": "ab5a997b3da6f4280c93021901841404f25b64bca53955711b9f34dba1f49d36"
+          },
+          "tool": "nx_ring",
+          "version": "3.0.2",
+          "elapsed_ms": 2597.867
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_cyl",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": false,
+        "data": null,
+        "meta": {
+          "tool": "nx_cyl",
+          "version": "3.0.2",
+          "elapsed_ms": 5.164
+        },
+        "error": {
+          "code": "STEP_ACK_REQUIRED",
+          "message": "先读回并汇报步骤 a8804303c16f43b49b51656de70b8ed3，再调用 nx_step ack；下一写步已暂停",
+          "hint": "读取 nx_step status 检查待确认步骤；用 nx_doctor 或 nx_query diagnostics 检查实例与模型。"
+        }
+      }
+    },
+    {
+      "tool": "nx_bodies",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "count": 3,
+          "items": [
+            {
+              "tag": 65415,
+              "type": "solid",
+              "faces": 6
+            },
+            {
+              "tag": 65830,
+              "type": "solid",
+              "faces": 3
+            },
+            {
+              "tag": 65876,
+              "type": "solid",
+              "faces": 4
+            }
+          ]
+        },
+        "meta": {
+          "tool": "nx_bodies",
+          "version": "3.0.2",
+          "elapsed_ms": 123.654
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_step",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "step": {
+            "step_id": "a8804303c16f43b49b51656de70b8ed3",
+            "tool": "nx_ring",
+            "pid": 27104,
+            "status": "acknowledged",
+            "started_at": 1798364120.486816,
+            "counts_before": {
+              "bodies": 2,
+              "faces": 9,
+              "edges": 14,
+              "features": 3
+            },
+            "part_before": 65474,
+            "ok": true,
+            "elapsed_ms": 1951.396,
+            "counts_after": {
+              "bodies": 3,
+              "faces": 13,
+              "edges": 18,
+              "features": 6
+            },
+            "delta": {
+              "bodies": 1,
+              "faces": 4,
+              "edges": 4,
+              "features": 3
+            },
+            "created_features": [
+              {
+                "tag": 65856,
+                "name": "圆柱(3)"
+              },
+              {
+                "tag": 65900,
+                "name": "圆柱(4)"
+              },
+              {
+                "tag": 65943,
+                "name": "减去(5)"
+              }
+            ],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": {
+              "checked": 1,
+              "fault_count": 0,
+              "error_count": 0,
+              "status": "checked",
+              "passed": true
+            },
+            "undo_mark": 209,
+            "state_revision": "ab5a997b3da6f4280c93021901841404f25b64bca53955711b9f34dba1f49d36",
+            "acknowledged_at": 1798364124.091897
+          }
+        },
+        "meta": {
+          "tool": "nx_step",
+          "version": "3.0.2",
+          "elapsed_ms": 508.292
+        },
+        "error": null
+      }
+    },
+    {
+      "tool": "nx_cyl",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": false,
+        "data": null,
+        "meta": {
+          "step": {
+            "step_id": "1501d6f694304d8a85ff9fe3ccb35708",
+            "tool": "nx_cyl",
+            "pid": 27104,
+            "status": "awaiting_ack",
+            "started_at": 1798364124.7242856,
+            "counts_before": {
+              "bodies": 3,
+              "faces": 13,
+              "edges": 18,
+              "features": 6
+            },
+            "part_before": 65474,
+            "ok": false,
+            "elapsed_ms": 1704.372,
+            "counts_after": {
+              "bodies": 3,
+              "faces": 13,
+              "edges": 18,
+              "features": 6
+            },
+            "delta": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 0
+            },
+            "created_features": [],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": null,
+            "undo_mark": null,
+            "state_revision": "ab5a997b3da6f4280c93021901841404f25b64bca53955711b9f34dba1f49d36"
+          },
+          "tool": "nx_cyl",
+          "version": "3.0.2",
+          "elapsed_ms": 2348.099
+        },
+        "error": {
+          "code": "NX_OP_FAILED",
+          "message": "UF_MODL_create_cyl1 rc=670087",
+          "retryable": false,
+          "rolled_back": true,
+          "hint": "核对参数与真实 tag；运行 nx_doctor 或 nx_query(kind=diagnostics) 定位原因。"
+        }
+      }
+    },
+    {
+      "tool": "nx_step",
+      "foreground_before": 333044,
+      "foreground_after": 333044,
+      "result": {
+        "ok": true,
+        "data": {
+          "step": {
+            "step_id": "1501d6f694304d8a85ff9fe3ccb35708",
+            "tool": "nx_cyl",
+            "pid": 27104,
+            "status": "acknowledged",
+            "started_at": 1798364124.7242856,
+            "counts_before": {
+              "bodies": 3,
+              "faces": 13,
+              "edges": 18,
+              "features": 6
+            },
+            "part_before": 65474,
+            "ok": false,
+            "elapsed_ms": 1704.372,
+            "counts_after": {
+              "bodies": 3,
+              "faces": 13,
+              "edges": 18,
+              "features": 6
+            },
+            "delta": {
+              "bodies": 0,
+              "faces": 0,
+              "edges": 0,
+              "features": 0
+            },
+            "created_features": [],
+            "part_tag": 65474,
+            "display_part_tag": 65474,
+            "native_thread_id": 3292,
+            "view_refreshed": true,
+            "body_check": null,
+            "undo_mark": null,
+            "state_revision": "ab5a997b3da6f4280c93021901841404f25b64bca53955711b9f34dba1f49d36",
+            "acknowledged_at": 1798364128.0718555
+          }
+        },
+        "meta": {
+          "tool": "nx_step",
+          "version": "3.0.2",
+          "elapsed_ms": 628.693
+        },
+        "error": null
+      }
+    }
+  ],
+  "checks": {
+    "three_features_created_separately": true,
+    "unacknowledged_writes_rejected": true,
+    "negative_native_call_rolled_back": true,
+    "nx_ui_thread_and_display_part_verified": true,
+    "desktop_focus_unchanged_on_model_writes": true,
+    "nx_was_covered_during_model_writes": false,
+    "nx_always_on_top_flag_clear": true
+  },
+  "passed": false,
+  "failure": "{'three_features_created_separately': True, 'unacknowledged_writes_rejected': True, 'negative_native_call_rolled_back': True, 'nx_ui_thread_and_display_part_verified': True, 'desktop_focus_unchanged_on_model_writes': True, 'nx_was_covered_during_model_writes': False, 'nx_always_on_top_flag_clear': True}",
+  "finished_at": "2026-12-27T09:35:28.086650+00:00"
+}

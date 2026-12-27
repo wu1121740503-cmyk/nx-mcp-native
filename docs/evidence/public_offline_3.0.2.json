@@ -1,0 +1,51 @@
+{
+  "version": "3.0.2",
+  "passed": true,
+  "suites": [
+    {
+      "suite": "check_visibility",
+      "passed": true,
+      "output": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.008s\n\nOK\n"
+    },
+    {
+      "suite": "check_execution",
+      "passed": true,
+      "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.743s\n\nOK\n"
+    },
+    {
+      "suite": "check_queries",
+      "passed": true,
+      "output": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.059s\n\nOK\n"
+    },
+    {
+      "suite": "check_journal",
+      "passed": true,
+      "output": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.064s\n\nOK\n"
+    },
+    {
+      "suite": "check_runtime",
+      "passed": true,
+      "output": "........................\n----------------------------------------------------------------------\nRan 24 tests in 0.251s\n\nOK\n"
+    },
+    {
+      "suite": "check_progressive_disclosure",
+      "passed": true,
+      "output": "...............\n----------------------------------------------------------------------\nRan 15 tests in 0.097s\n\nOK\n"
+    },
+    {
+      "suite": "check_skill_acceptance",
+      "passed": true,
+      "output": "...........................\n----------------------------------------------------------------------\nRan 27 tests in 0.034s\n\nOK\n"
+    },
+    {
+      "suite": "check_steps",
+      "passed": true,
+      "output": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.626s\n\nOK\n"
+    },
+    {
+      "suite": "check_mcp",
+      "passed": true,
+      "output": "nx-mcp 3.0.2 | L0: 12 | +毛坯: 20 | annotations/params verified\nNX target: F:\\Program Files\\Siemens\\Designcenter2612\n"
+    }
+  ]
+}

@@ -55,6 +55,14 @@ class ExecutionTests(unittest.TestCase):
         self.assertIn("dry_run", response["error"]["message"])
         self.assertFalse(any(path.is_dir() for path in self.store.iterdir()))
 
+    def test_rejects_background_import_and_multiple_builder_commits(self):
+        for code in ("import threading", "a.CommitFeature()\nb.CommitFeature()",
+                     "for i in range(3):\n    builder.CommitFeature()"):
+            with self.subTest(code=code):
+                response = execution.call_execution_tool({"code": code, "permission": "save"}, {})
+                self.assertFalse(response["ok"])
+                self.assertIn("SINGLE_STEP_REQUIRED", response["error"]["message"])
+
     def test_permission_review(self):
         for code, level in (("workPart.Points.CreatePoint(None)", "readonly"),
                             ("workPart.SaveAs('x.prt')", "write"), ("import os", "readonly")):

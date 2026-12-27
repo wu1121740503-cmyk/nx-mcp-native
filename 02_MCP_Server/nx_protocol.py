@@ -1,13 +1,13 @@
 """Public MCP contract. Legacy bridge decoding lives only at this boundary."""
 INSTRUCTIONS = """你正在使用 NX MCP（渐进披露模式）。长度和半径默认使用工作部件单位，角度默认度，先 nx_status 核对。
-工具层级：当前只显示 L0 常驻工具（≤12个）。需要更多工具时先调 nx_tools_load（不带参数）查看可用域组，再按域组名加载。任意时刻可见工具 ≤ 20 个。
-域组选路：毛坯/布尔→毛坯组；草图→草图组；孔凸台筋壳→细节组；外观圆角倒角→精修组；展开→工艺组；查询面边tag→枚举组。
+工具层级：当前只显示 L0 常驻工具（≤12个）。需要更多工具时先调 nx_tools_load（不带参数）查看可用域组，再按域组名加载。任意时刻内置可见工具 ≤ 20 个。
+域组选路：毛坯/布尔→毛坯组；草图→草图组；拉伸旋转扫掠→扫掠组；孔凸台筋壳→细节组；阵列镜像→阵列组；直线样条投影→曲线组；建点/曲线长度/桥接曲线/修剪曲线→点与曲线组；片体缝合加厚修剪→片体组；有界平面/桥接/工作室/网格/拟合曲面→曲面建立组；片体延伸/分割/面连结/偏置面→曲面编辑组；外观圆角倒角→精修组；展开→工艺组；查询面边tag→枚举组；曲率梳/偏差/比较/测厚/轮廓显示→几何检查组；体检查/拔模分析/连续性→分析组；Journal 录制回放→Journal组；抽取/缩放/去参数→提取变换组；部件打开保存导入导出→部件组；出图→出图组；视图/坐标系定位→定位组；任务/扩展/删除/密度→会话管理组；skill 与 UF 文档检索→skill组。
 建模 SOP：nx_tools_load 加载组 → 读 nx_bodies/nx_faces/nx_edges 真实 tag → 约束草图 → 主特征 → 细节 → nx_body_check + nx_draft_analysis → nx_finish_check → 用户确认后保存。
 参数路（M）：毛坯/标准孔/凸台/筋/壳/拔模/阵列/镜像/展开/布尔；结果粗糙不可用时才升级代码路。
 代码精修路（C）：外观轮廓/变半径圆角/G1G2曲面/非标细节。先 nx_api_search/nx_api_member 查签名，再 nx_run_journal prepare→用户确认→execute（五拍：查→写→审→跑→读回）。
 受控执行：prepare 提交代码/args/permission → 向用户展示计划取得明确确认 → execute，禁止助手冒充用户 confirmed_by。失败回滚，保存单独分级。dry_run、nx_batch 写入和 nx_job 写入均被服务端拒绝。
 禁止：nx_blend 外观圆角全边同半径；外观圆角/倒角/沉头孔用受控代码+EdgeBlendBuilder/ChamferBuilder/HolePackageBuilder。nx_blend all_edges=true 仅限简单粗坯显式指定。
-写操作只允许在桥绑定的前台 NX 主窗口中同步逐步执行，每步完成后检查读回再继续。nx_batch 已禁用；nx_job 仅用于只读查询。
+NX 窗口可被其他应用遮挡。连接测试可显式 nx_status(focus_once=true) 唤起一次。每次写入在同一 NX 主线程同步执行、刷新、读回，返回 meta.step；汇报后 nx_step(action=ack,step_id=...) 才能继续下一步。nx_batch 已禁用，nx_job 仅只读。
 全部工具返回 {ok,data,meta,error}，检查 ok 和 error.hint；遇失败先 nx_doctor 或 nx_query diagnostics，不要继续堆叠失败特征。"""
 import copy
 import json
@@ -15,7 +15,7 @@ import math
 import re
 import time
 
-VERSION = "3.0.1"
+VERSION = "3.0.2"
 
 # Exact semantic duplicates only. Different tolerances/behaviour remain distinct.
 ALIASES = {
@@ -28,7 +28,7 @@ READONLY = set("""status locations bodies bodyinfo features featdetail edges fac
 curvature_comb zebra continuity_check deviation compare curvelength face_min_radius section_deviation
 measure_thick maxface geometry_properties minimum_distance face_evaluate draft_analysis
 sheet_boundaries body_check process_sketch_inspect journal_status journal_history journal_result
-api_search api_member api_pattern uf_doc query doctor finish_check tools_load tools_unload skill_search skill_status skill_accept""".split())
+api_search api_member api_pattern uf_doc query doctor finish_check tools_load tools_unload skill_search skill_status skill_accept step""".split())
 LOCAL = {"nx_locations", "nx_rediscover", "nx_doctor", "nx_extension"}
 DESTRUCTIVE = set("""nx_del nx_delbody nx_close_part nx_subtract nx_trimbody nx_shell nx_unite
 nx_boolean_intersect nx_split_body nx_trim_body_ex nx_trim_sheet_ex nx_trimcurve nx_undo""".split())
@@ -253,7 +253,7 @@ L0_TOOLS = {
     "nx_query",            # 通用只读查询（表达式/属性/装配/特征）
     "nx_bodies",           # 枚举实体/片体（只读）
     "nx_features",         # 枚举特征（只读）
-    "nx_locations",        # 路径缓存（只读）
+    "nx_step",             # 步骤回执与确认
     "nx_run_journal",      # 受控代码执行（prepare+确认模式）
     "nx_api_search",       # 本机 SDK FTS 检索（只读）
     "nx_api_member",       # API 成员签名（只读）
@@ -263,7 +263,8 @@ L0_TOOLS = {
 }
 
 # L1 域组：按意图按需加载，每组 ≤8 个工具
-# 任意时刻 L0 + 加载的 L1 组合 ≤ 20 个工具
+# 任意时刻 L0 + 加载的 L1 组合 ≤ 20 个内置工具（nx_mcp_server._tools_load 强制）
+# 每个注册工具必须属于 L0 或某个域组，否则客户端永远看不到它（check_progressive_disclosure 守护）
 TOOL_GROUPS = {
     "毛坯": {
         "description": "建基础实体（长方体/圆柱/环/球）及布尔操作",
@@ -274,7 +275,7 @@ TOOL_GROUPS = {
         "description": "参数化草图建立、几何约束、尺寸驱动",
         "tools": {"nx_process_sketch_create", "nx_process_sketch_geometry",
                   "nx_process_sketch_constraint", "nx_process_sketch_dimension",
-                  "nx_process_sketch_inspect", "nx_process_sketch_solve"},
+                  "nx_process_sketch_inspect", "nx_process_sketch_solve", "nx_sketch"},
     },
     "扫掠": {
         "description": "拉伸、旋转、扫掠、放样（通过曲线网格）生成实体或片体",
@@ -287,10 +288,10 @@ TOOL_GROUPS = {
                   "nx_shell_groups", "nx_draft", "nx_draft_groups", "nx_thread"},
     },
     "阵列": {
-        "description": "线性阵列、圆周阵列、镜像、参考点阵列",
+        "description": "线性阵列、圆周阵列、镜像、参考点阵列、变换复制阵列",
         "tools": {"nx_iset_linear", "nx_iset_circular", "nx_mirror",
                   "nx_mirrorfeat", "nx_process_pattern_feature",
-                  "nx_process_mirror_body", "nx_pattern_points"},
+                  "nx_process_mirror_body", "nx_pattern_points", "nx_array"},
     },
     "曲线": {
         "description": "直线、样条、圆弧轮廓、桥接、偏置、投影曲线",
@@ -332,10 +333,50 @@ TOOL_GROUPS = {
         "description": "建图纸、放视图、投影视图、居中",
         "tools": {"nx_drawing", "nx_baseview", "nx_viewproj", "nx_centerview"},
     },
+    "点与曲线": {
+        "description": "建点、曲线总长、G2 桥接曲线、可变偏置曲线、修剪曲线",
+        "tools": {"nx_point", "nx_curvelength", "nx_bridge_curve_g2",
+                  "nx_offset_curve_variable", "nx_trimcurve"},
+    },
+    "曲面建立": {
+        "description": "有界平面、桥接面、工作室曲面、样式扫掠、四点面、拟合面、曲线网格、愈合面",
+        "tools": {"nx_bplane", "nx_bridgesurf", "nx_studio_surface", "nx_styled_sweep",
+                  "nx_four_point_surface", "nx_fit_surface", "nx_curve_mesh", "nx_healsurf"},
+    },
+    "曲面编辑": {
+        "description": "片体延伸、片体边界、面连结、分割体、修剪体/片体、修剪延伸、偏置面",
+        "tools": {"nx_extend_sheet_ex", "nx_sheet_boundaries", "nx_facejoin", "nx_split_body",
+                  "nx_trimbody", "nx_trimextend", "nx_trimsheet", "nx_offsetface"},
+    },
+    "几何检查": {
+        "description": "几何比较、曲率梳、截面偏差、最小半径、测厚、轮廓/剖面显示、最大面",
+        "tools": {"nx_compare", "nx_curvature_comb", "nx_section_deviation", "nx_face_min_radius",
+                  "nx_measure_thick", "nx_showoutline", "nx_showprofile", "nx_maxface"},
+    },
+    "Journal": {
+        "description": "NX Journal 录制、暂停、停止、插入、历史与结果查询",
+        "tools": {"nx_journal_record", "nx_journal_pause", "nx_journal_stop", "nx_journal_insert",
+                  "nx_journal_history", "nx_journal_status", "nx_journal_result"},
+    },
+    "提取变换": {
+        "description": "抽取曲线/片体/全部几何、缩放体、镜像特征、阵列体、移除参数",
+        "tools": {"nx_extract_all", "nx_extract_chain", "nx_extract_sheet",
+                  "nx_process_scale_body", "nx_process_mirror_feature",
+                  "nx_process_pattern_body", "nx_process_remove_parameters"},
+    },
+    "定位": {
+        "description": "自动定向、最大面朝向、部件定向、WCS 定向、视图适应窗口",
+        "tools": {"nx_autoorient", "nx_orient_max", "nx_orient_part", "nx_wcsorient", "nx_fit"},
+    },
+    "会话管理": {
+        "description": "批量（已禁用写入）、后台任务（仅只读）、用户扩展、重发现桥、删除特征/体、设密度",
+        "tools": {"nx_batch", "nx_job", "nx_extension", "nx_rediscover",
+                  "nx_del", "nx_delbody", "nx_density", "nx_locations"},
+    },
     "skill": {
-        "description": "Skill 库检索、验收门与状态管理 draft→verified",
+        "description": "Skill 库检索与验收门（draft→verified）、UF 函数文档检索",
         "tools": {"nx_skill_search", "nx_skill_status", "nx_skill_accept",
-                  "nx_skill_promote", "nx_skill_deprecate"},
+                  "nx_skill_promote", "nx_skill_deprecate", "nx_uf_doc"},
     },
 }
 

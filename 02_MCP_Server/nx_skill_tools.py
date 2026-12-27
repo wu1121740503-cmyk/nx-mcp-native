@@ -75,9 +75,9 @@ TOOLS = [
     {
         "name": "nx_skill_accept",
         "description": (
-            "对 draft skill 运行验收门：执行所有 golden_cases，检查后置条件、幂等性和回滚。"
-            "需要活跃 NX 会话（write 权限）；--offline 模式用 mock bridge 只验证协议结构。"
-            "通过后调用 nx_skill_promote 将状态提升到 verified。"
+            "对 draft skill 运行离线结构检查。实机验收遵循逐步审批、执行和读回流程。"
+            "offline=true 校验清单和输入结构，验证状态保持 draft。"
+            "verified 需要独立的实机验收证据。"
         ),
         "inputSchema": {
             "type": "object",
@@ -314,85 +314,10 @@ def _handle_accept(args: dict, invoke_fn=None) -> dict:
             }),
         }
 
-    # --- Live gate (requires active NX session) ---
-    script_hash = compute_script_hash(manifest["_script"])
-    if manifest.get("hash") and manifest["hash"] != script_hash:
-        result.errors.append(f"Script hash mismatch: pinned={manifest['hash'][:12]}… current={script_hash[:12]}…")
-
-    for case in golden_cases:
-        case_id = case["id"]
-        expect_ok = case.get("expect_ok", True)
-        case_args = case.get("args", {})
-        expect_code = case.get("expect_error_code")
-
-        try:
-            # Run the skill via the controlled execution path
-            exec_result = invoke_fn("nx_run_journal", {
-                "action": "prepare",
-                "code": Path(manifest["_script"]).read_text(encoding="utf-8"),
-                "args": case_args,
-                "permission": manifest.get("permission", "write"),
-                "entry_point": manifest.get("entry_point", "main"),
-                "style": "script",
-                "name": f"skill_accept:{name}/{case_id}",
-            })
-
-            # For offline testing mock approve
-            if exec_result.get("ok"):
-                plan = exec_result.get("result", exec_result.get("data", {}))
-                approval_id = plan.get("approval_id", "")
-                confirmation = plan.get("confirmation", "")
-                if approval_id:
-                    exec_result = invoke_fn("nx_run_journal", {
-                        "action": "execute",
-                        "approval_id": approval_id,
-                        "confirmation": confirmation,
-                        "confirmed_by": "nx_skill_accept_gate",
-                    })
-
-            actual_ok = exec_result.get("ok", False)
-            actual_code = (exec_result.get("error") or {}).get("code", "")
-
-            if expect_ok and not actual_ok:
-                result.add_case(case_id, False,
-                                f"Expected ok=true; got error: {actual_code} — {(exec_result.get('error') or {}).get('message', '')[:200]}")
-            elif not expect_ok and actual_ok:
-                result.add_case(case_id, False, f"Expected rejection (expect_ok=false) but call succeeded")
-            elif not expect_ok and expect_code and actual_code != expect_code:
-                result.add_case(case_id, False, f"Expected error code {expect_code!r}, got {actual_code!r}")
-            else:
-                # Postcondition checks
-                read_back = exec_result.get("result", exec_result.get("data", {}))
-                post_errors = []
-                for postcond in postconditions:
-                    passed, reason = evaluate_postcondition(postcond, read_back)
-                    if not passed:
-                        post_errors.append(reason)
-                if post_errors:
-                    result.add_case(case_id, False, "Postconditions failed: " + "; ".join(post_errors))
-                else:
-                    result.add_case(case_id, True, f"ok, {len(postconditions)} postconditions passed")
-
-        except Exception as exc:
-            result.add_case(case_id, False, f"Exception during gate: {exc}")
-
-    if has_negative is False:
-        result.errors.append("No negative golden_cases — gate requires at least one rejection test")
-
-    result.finalise()
-    with LOCK:
-        _gate_results[gate_run_id] = result
-
-    gate_pass = result.passed and not result.errors
-    return {
-        "ok": gate_pass,
-        "data": {**result.to_dict(), "gate_run_id": gate_run_id, "mode": "live"},
-        "error": (None if gate_pass else {
-            "code": "ACCEPTANCE_FAILED",
-            "message": f"{result.failed_count} case(s) failed.",
-            "hint": "查看 cases 列表，修复失败原因后重新运行 nx_skill_accept。"
-        }),
-    }
+    return {"ok": False, "error": {
+        "code": "SKILL_ACCEPT_REQUIRES_STEP_REVIEW",
+        "message": "实机 skill 验收需要按用例逐步 prepare、用户审批、execute、读回与 nx_step ack",
+        "hint": "先执行离线结构检查，再使用逐步验收操作卡收集版本、三样例、三次重复及回滚证据"}}
 
 
 def _handle_promote(args: dict) -> dict:
@@ -412,6 +337,11 @@ def _handle_promote(args: dict) -> dict:
         return {"ok": False, "error": {"code": "GATE_NOT_PASSED",
                                         "message": "验收门未通过，无法提升到 verified。",
                                         "hint": "重新运行 nx_skill_accept 直到所有用例通过。"}}
+
+    if gate_result.skill_name != name or not getattr(gate_result, "live_verified", False):
+        return {"ok": False, "error": {"code": "LIVE_EVIDENCE_REQUIRED",
+                "message": "当前验收结果只有结构检查证据，skill 继续保持 draft",
+                "hint": "收集三个独立样例、负例、同输入三次及回滚后的几何一致性证据后审核"}}
 
     # Update manifest on disk
     path = Path(manifest["_path"])

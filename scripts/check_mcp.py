@@ -12,7 +12,7 @@ SURFACES = {'nx_four_point_surface', 'nx_styled_sweep', 'nx_studio_surface', 'nx
 REGISTRY_REQUIRED = SURFACES | {'nx_batch','nx_undo','nx_job','nx_doctor','nx_query','nx_extension','nx_run_journal','nx_api_search'}
 # These tools must be visible in the initial L0 tools/list response.
 L0_REQUIRED = {'nx_status','nx_doctor','nx_query','nx_bodies','nx_features',
-               'nx_locations','nx_run_journal','nx_api_search','nx_api_member',
+               'nx_step','nx_run_journal','nx_api_search','nx_api_member',
                'nx_tools_load','nx_tools_unload','nx_undo'}
 
 

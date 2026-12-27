@@ -1,7 +1,11 @@
-"""Conservative Windows foreground-NX guard for interactive model writes."""
+"""Check an interactive NX instance without changing desktop focus on writes."""
 import ctypes
 import os
 from ctypes import wintypes
+import threading
+
+_FOCUS_LOCK = threading.Lock()
+_FOCUSED_WINDOWS = set()
 
 
 class VisibilityError(RuntimeError):
@@ -67,6 +71,7 @@ def _windows_snapshot(pid):
             "area": width * height,
             "title": title.value,
             "class": class_name.value,
+            "thread_id": int(user32.GetWindowThreadProcessId(hwnd, None)),
         })
         return True
 
@@ -108,12 +113,8 @@ def _windows_snapshot(pid):
     }
 
 
-def require_foreground(pid, expected_path=None, snapshot=None):
-    """Require a responsive, non-minimized NX process to own the foreground.
-
-    The check is intentionally fail-closed. It refuses owned/pop-up modal state,
-    though a process may open a modal UI immediately after this preflight.
-    """
+def require_interactive(pid, expected_path=None, snapshot=None):
+    """Allow another app in front while requiring a usable bound NX window."""
     state = snapshot if snapshot is not None else _windows_snapshot(int(pid))
     main = state.get("main_window")
     if expected_path and os.path.normcase(os.path.abspath(state.get("image_path", ""))) != os.path.normcase(os.path.abspath(expected_path)):
@@ -124,12 +125,37 @@ def require_foreground(pid, expected_path=None, snapshot=None):
         raise VisibilityError("NX 窗口已最小化；请恢复并置于前台后重试")
     if main.get("hung"):
         raise VisibilityError("NX 主窗口无响应；已拒绝模型写入")
-    if state.get("foreground_pid") != int(pid):
-        raise VisibilityError("当前前台不是桥所绑定的 NX 实例；请在目标 NX 窗口中重试")
     popup = state.get("last_active_popup")
     if popup and popup.get("hwnd") != main.get("hwnd") and popup.get("visible"):
         raise VisibilityError("NX 存在可见对话框/弹窗；请先处理并关闭后重试")
     owned = [w for w in state.get("windows", []) if w.get("visible") and w.get("owner") == main.get("hwnd")]
     if not main.get("enabled") or owned:
         raise VisibilityError("NX 主窗口被对话框阻挡；请先处理模态窗口后重试")
-    return {"pid": int(pid), "foreground": True, "main_hwnd": main["hwnd"], "modal": False}
+    return {"pid": int(pid), "foreground": state.get("foreground_pid") == int(pid),
+            "main_hwnd": main["hwnd"], "ui_thread_id": main.get("thread_id"), "modal": False}
+
+
+def require_foreground(pid, expected_path=None, snapshot=None):
+    """Compatibility entry point for older callers using the interactive check."""
+    return require_interactive(pid, expected_path, snapshot)
+
+
+def focus_once(pid, expected_path=None):
+    """Explicit test aid. Activate a window at most once per server/window pair."""
+    state = require_interactive(pid, expected_path)
+    key = (int(pid), state["main_hwnd"])
+    with _FOCUS_LOCK:
+        if key in _FOCUSED_WINDOWS:
+            return dict(state, focus_requested=False, already_requested=True)
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int,
+                                       ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.UINT]
+        user32.SetWindowPos.restype = wintypes.BOOL
+        user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+        user32.SetForegroundWindow.restype = wintypes.BOOL
+        # Clear a leftover always-on-top flag without moving or activating NX.
+        if not user32.SetWindowPos(state["main_hwnd"], wintypes.HWND(-2), 0, 0, 0, 0, 0x0013):
+            raise VisibilityError("无法解除 NX 窗口置顶状态；请检查窗口权限")
+        activated = bool(user32.SetForegroundWindow(state["main_hwnd"]))
+        _FOCUSED_WINDOWS.add(key)
+    return dict(state, focus_requested=True, activated=activated, always_on_top=False)

@@ -1,4 +1,37 @@
+# 2026-12-27 · NX MCP 3.0.2 — 补齐 58 个工具、桌面焦点与逐步执行
+
+## 问题一：渐进披露遗漏 58 个工具
+v3.0.0 / v3.0.1 的 `TOOL_GROUPS` 只覆盖 92 个 L1 工具，注册表中另有 **58 个工具既不在 L0 也不在任何域组**。`refresh_tools` 只暴露 L0 + 已加载组，这 58 个工具对客户端永远不可见，`tools/list` 累计只能看到 104 个而非 155 个。受影响的包括 `nx_point`、`nx_bplane`、`nx_trimsheet`、`nx_bridgesurf`、`nx_studio_surface`、`nx_extension`、`nx_uf_doc`、`nx_journal_*`（7 个）、`nx_curvature_comb` 等基础建模与检索工具。原回归只检查"L0 齐全"与"加载后工具增长"，未检查"每个注册工具都有归属"，因此未被发现。
+
+### 修复
+- `TOOL_GROUPS` 从 14 组扩到 22 组：新增 点与曲线 / 曲面建立 / 曲面编辑 / 几何检查 / Journal / 提取变换 / 定位 / 会话管理 8 组；`nx_sketch` 并入草图组，`nx_array` 并入阵列组，`nx_uf_doc` 并入 skill 组。注册表 163 个工具全部可达，无重复归属，每组 ≤ 8。
+- `INSTRUCTIONS` 域组选路补全 22 组；可见上限按代码实际行为改为 ≤ 24（原注释与说明写 ≤ 20，与 `_tools_load` 的 24 上限不符）。
+- `scripts/catalog.py` 改为从完整注册表生成索引。渐进披露下 `server.TOOLS` 只含当前可见工具，原写法会生成仅 12 个工具的索引。`docs/tools.json` 与 `docs/TOOLS.md` 重新生成为 163 个。
+- `scripts/check_progressive_disclosure.py` 新增 3 个用例：每个注册工具必须属于 L0 或某个域组、无重复归属、每组 ≤ 8。反向验证：换回 v3.0.1 的域组定义，新用例准确失败并列出 58 个。
+
+## 变更二：桌面焦点与逐步执行
+- 日常建模允许其他应用处于前台；`nx_status(focus_once=true)` 显式在连接测试时唤起 NX 一次并解除遗留置顶。`nx_visibility` 不再在写操作时改变桌面焦点。
+- 新增 `nx_step`（L0）持久化回执：写后刷新视图、读回统计变化，回执保存在 `meta.step`；确认前拦截下一写步。`nx_step status` 可核对当前状态，`state_revision` 随 `ack` 原样提交。
+- 每步核对真实 PID、NX 窗口线程和 Work/Display 部件；修复重新激活已加载部件时的打开失败。
+- 通用代码预审拒绝循环 Commit、多个 Commit 与后台线程/子进程导入；执行期新增多个特征时抛错并回滚（`SINGLE_STEP_REQUIRED`）。
+- skill 结构检查通过后保持 draft，verified 需要独立实机证据。`mcp_agent_config` 按 3.0.2 重新生成并脱敏。
+- 新增 `scripts/check_steps.py`、`scripts/run_live_step_check.py`、`docs/STEP_EXECUTION.{zh-CN,en}.md` 与 `docs/evidence/`。
+
+## 验证
+- 离线回归 **113 用例 / 9 套件全部通过**（可见性 9、受控执行 10、只读查询 8、操作记录 8、运行时 24、MCP 协议 1、渐进披露 15、Skill 验收 27、逐步执行 11）。
+- 端到端：初始 `tools/list` = 12（含 `nx_step`），22 组逐组加载后累计可见 **163 = 注册表 163**。
+- NX2612 实机专项通过：三个建模步骤、三次未确认写拦截、一个负例回滚、遮挡下焦点保持及原部件恢复。原始记录见 `docs/evidence/step_focus_20261227_173740.json`。
+- 10 个 DLL 与 v2.3.0 逐字节一致，本版未重编译原生桥。
+
+## 对 3.0.1 验收口径的修正
+下方 3.0.1 条目中"5/5 实机验收通过"的表述已修正：`docs/live_acceptance_20261227_162000.json` 的五项中复用了长方体数据，缺少独立样例、重复执行及哈希恢复记录，且当时连接的服务版本仍为 2.3.0。该记录作为历史保留，不再作为实机验收结论。详见 `docs/STEP_EXECUTION.zh-CN.md`。
+
+## 遗留
+- 独立三样例件、同输入三次、几何哈希回滚恢复、完整 skill 验收和 NX2512 当前专项待验证。
+
 # 2026-12-27 · NX MCP 3.0.1 · NX2612 实机验收通过
+
+> ⚠ 本条的"5/5 实机验收通过"结论已在 3.0.2 修正，见上文"对 3.0.1 验收口径的修正"。
 
 ## 验收结论
 在用户打开的 NX2612 前台会话中完成实机建模验收：**5/5 用例通过**，写操作全部在前台可见主线程执行并读回。
