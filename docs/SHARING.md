@@ -7,8 +7,8 @@
 ## 仓库资料 · Repository metadata
 
 - 建议仓库名 · Suggested name　`nx-mcp-native`
-- 中文简介　通过本地 MCP 客户端连接 Siemens NX，提供 155 个规范工具、受控代码执行、本地 API 检索、造面示例和不同 NX 版本的编译、部署、验收指南。
-- English description　Local stdio MCP integration for Siemens NX on Windows with 155 canonical tools, controlled code execution, local API search, surface examples and per-release build instructions.
+- 中文简介　Windows 上面向 Siemens NX 的本地 stdio MCP 集成：163 个注册工具、四个造面示例和各版本的编译说明。
+- English description　Local stdio MCP integration for Siemens NX on Windows with 163 registered tools, four surface examples and per-release build instructions.
 - Topics　`siemens-nx` `nxopen` `mcp` `cad` `cad-automation` `surface-modeling` `python` `cpp` `windows`
 
 ## 分享包和仓库 · Release archive and source tree
@@ -22,8 +22,8 @@ The archive extracts into one project folder. Run commands from the folder conta
    Use the sharing archive as the publication source. The desktop package also contains private reference material and a local test part. Project sources reference the user's installed headers and libraries.
 
 2. **核对权限 · Review rights**  
-   发布者确认原创代码、贡献和自编译 DLL 的分享权限，按项目所有者决定补充许可证。仓库当前保留授权选择。项目不代表 Siemens。  
-   The owner decides the project license and verifies the right to distribute contributed code and compiled plug-ins. Licensing is pending the owner's decision. This is an independent community integration.
+   发布者确认原创代码、贡献和自编译 DLL 的分享权限。仓库采用 MIT 许可证（见 [LICENSE](../LICENSE)）。项目不代表 Siemens。  
+   The owner verifies the right to distribute contributed code and compiled plug-ins. The repository is licensed under MIT (see [LICENSE](../LICENSE)). This is an independent community integration.
 
 3. **检查提交内容 · Inspect the staging area**  
    使用以下命令在新仓库中预览文件。检查仓库根目录、当前分支和暂存清单。重点排查个人目录、令牌、公司图纸、真实模型、日志和 Siemens SDK 文件。  

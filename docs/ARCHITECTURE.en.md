@@ -48,7 +48,7 @@ The registry holds 163 tools: 12 always-on L0 tools, the rest in 22 domain group
 
 ## One write operation
 
-The pre-write gate arrived in 3.0.1. 3.0.2 relaxed it to "a usable NX window is enough" and added durable step receipts. Every non-read-only tool and every controlled `execute` follows the sequence below. Read-only tools, API search, `nx_step`, `nx_skill_*`, user extensions and the prepare step of controlled execution skip the gate.
+The pre-write gate arrived in 3.0.0. 3.0.2 relaxed it to "a usable NX window is enough" and added durable step receipts. Every non-read-only tool and every controlled `execute` follows the sequence below. Read-only tools, API search, `nx_step`, `nx_skill_*`, user extensions and the prepare step of controlled execution skip the gate.
 
 ```mermaid
 flowchart LR
@@ -112,7 +112,7 @@ Current state: the offline mode of `nx_skill_accept` only validates structure. L
 
 The `execute` of controlled execution enters the bridge through the file queue, is dispatched by `ProcessTools` in `NxAnalyze.dll` to `ProcessJournal` in `NxProcessTools.dll`, and runs on the **main thread of the current interactive NX session**. The plan built by prepare carries code and argument hashes, readonly / write / save tiers and auditing; each execute allows one Builder commit and no threads or child processes. The read-backs for step receipts (state before and after) and the UndoMark transactions (`ProcessControl`) take the same path.
 
-Earlier releases offered `dry_run`: it copied the saved part and tried the code in a separate batch process with `run_journal.exe`. 3.0.1 disabled it under the real-time visible modeling rule, so model writes run only step by step on the interactive NX main thread. `NxAnalyze.dll` still exports the older `RunJournal` fallback, which the Python server no longer calls.
+Earlier releases offered `dry_run`: it copied the saved part and tried the code in a separate batch process with `run_journal.exe`. 3.0.0 disabled it under the real-time visible modeling rule, so model writes run only step by step on the interactive NX main thread. `NxAnalyze.dll` still exports the older `RunJournal` fallback, which the Python server no longer calls.
 
 The 2.3.0 version of this page drew controlled execution as a separate process; in fact only `dry_run` ever used one. That is corrected here.
 
@@ -129,5 +129,6 @@ flowchart LR
 - **2.0 hand-drawn sketch (96 tools)**: a single chain, every command through LoadLibrary into a business DLL.
 - **Actual loading structure**: basic modeling runs inside the bridge; the bridge loads business DLLs by export name; `ProcessTools` adds a second-stage dispatch; `NxUnfoldBtn` is reached through `NxAnalyze`.
 - **2.3.0**: added the out-of-process dispatch layer, controlled execution, UndoMark transactions and hot-reloaded user extensions.
-- **3.0.1**: progressive disclosure, the pre-write gate and the skill contract; `nx_batch` and `dry_run` disabled.
+- **3.0.0**: progressive disclosure and the real-time visible safety gate (the pre-write gate); `nx_batch` and `dry_run` disabled.
+- **3.0.1**: the skill contract and its acceptance gate.
 - **3.0.2**: step receipts with `nx_step` acknowledgement and one Builder commit per execute; the gate relaxed to a usable NX window, with other applications allowed in front.

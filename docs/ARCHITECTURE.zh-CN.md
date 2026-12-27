@@ -48,7 +48,7 @@ flowchart LR
 
 ## 一次写操作的流程
 
-写前闸门自 3.0.1 引入，3.0.2 放宽为“NX 窗口可用即可”并加入逐步回执。所有非只读工具与受控 `execute` 都按下面的顺序执行。只读工具、API 检索、`nx_step`、`nx_skill_*`、用户扩展以及受控执行的 prepare 不经过闸门。
+写前闸门自 3.0.0 引入，3.0.2 放宽为“NX 窗口可用即可”并加入逐步回执。所有非只读工具与受控 `execute` 都按下面的顺序执行。只读工具、API 检索、`nx_step`、`nx_skill_*`、用户扩展以及受控执行的 prepare 不经过闸门。
 
 ```mermaid
 flowchart LR
@@ -112,7 +112,7 @@ skill 由一份 JSON manifest 和一个 Python 脚本组成，带前置条件、
 
 受控执行的 `execute` 经文件队列进入桥，由 `NxAnalyze.dll` 的 `ProcessTools` 分发到 `NxProcessTools.dll` 的 `ProcessJournal`，在**当前交互 NX 会话的主线程**上运行。prepare 生成的计划包含代码与参数哈希、readonly / write / save 分级和审计；每次 execute 只允许一个 Builder commit，禁止线程与子进程。步骤回执的读回（前态、后态）和 UndoMark 事务（`ProcessControl`）走同一条路径。
 
-早期版本提供过 `dry_run`：把已保存的部件复制一份，用 `run_journal.exe` 在独立批处理进程里试跑。3.0.1 起按“实时可见建模”规则禁用，写操作只在交互 NX 主线程中逐步执行。`NxAnalyze.dll` 仍保留更早的 `RunJournal` 兜底导出，当前 Python 服务已不调用。
+早期版本提供过 `dry_run`：把已保存的部件复制一份，用 `run_journal.exe` 在独立批处理进程里试跑。3.0.0 起按“实时可见建模”规则禁用，写操作只在交互 NX 主线程中逐步执行。`NxAnalyze.dll` 仍保留更早的 `RunJournal` 兜底导出，当前 Python 服务已不调用。
 
 2.3.0 版本的本文曾把受控执行画成独立进程，实际只有 `dry_run` 使用独立进程，特此更正。
 
@@ -129,5 +129,6 @@ flowchart LR
 - **2.0 手绘图（96 工具）**：单链路，所有命令经 LoadLibrary 进入业务 DLL。
 - **实际加载结构**：基础建模在桥内直接执行；业务 DLL 由桥按导出名加载；`ProcessTools` 再做二级分发；`NxUnfoldBtn` 由 `NxAnalyze` 转发。
 - **2.3.0**：新增进程外调度层、受控执行、UndoMark 事务和用户扩展热重载。
-- **3.0.1**：渐进披露、写前闸门、技能契约；`nx_batch` 与 `dry_run` 停用。
+- **3.0.0**：渐进披露与实时可见安全门（写前闸门）；`nx_batch` 与 `dry_run` 停用。
+- **3.0.1**：技能包契约与验收门。
 - **3.0.2**：逐步回执与 `nx_step` 确认、每次 execute 一个 Builder commit；闸门放宽为 NX 窗口可用即可，其他应用可以位于前台。
