@@ -154,10 +154,9 @@ NX2612 的交互会话已完成本版本的桌面焦点与逐步执行专项测�
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 个工具<br>默认披露 12 个"]:::out --> L["不经闸门<br>API 检索<br>用户扩展<br>技能契约 draft"]:::out
-    S --> ST["写操作<br>受控 execute<br>写前闸门<br>窗口可用<br>上一步已 ack<br>逐步执行并读回"]:::out
-    ST --> B["NxMcpBridge.dll<br>50ms 扫描队列<br>SEH 保护壳"]:::in
-    B --> U1["基础建模<br>桥内直接调 UF"]:::in
+    S["nx_mcp_server.py<br>163 个工具<br>默认披露 12 个"]:::out --> ST["写操作<br>受控 execute<br>写前闸门<br>窗口可用<br>上一步已 ack<br>逐步执行并读回"]:::out
+    S --> L["不经闸门<br>API 检索<br>用户扩展<br>技能契约 draft"]:::out
+    ST --> B["NxMcpBridge.dll<br>50ms 扫描队列<br>SEH 保护壳<br>桥内直接调 UF"]:::in
     B --> N1["NxStep.dll"]:::in
     B --> N2["NxAnalyze.dll<br>NxProcessTools<br>NxUnfoldBtn"]:::in
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328

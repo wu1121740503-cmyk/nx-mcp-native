@@ -4,16 +4,15 @@
 
 Code-drawn horizontal logic diagrams of the actual NX MCP 3.0.2 call paths, verified node by node against the sources. Each diagram is kept short enough to stay readable inside the GitHub article column, so the denser paths are split into separate strips. Blue nodes run out of process (the Python server), yellow nodes inside the NX main process.
 
-Maintenance rule: keep every line of a node label under 120 px (about 7 CJK characters or 13 Latin characters) and every diagram within four columns. GitHub renders Mermaid with a 120 px label width and a fixed minimum node width, so wider lines are wrapped again and wider diagrams are shrunk.
+Maintenance rule: keep every line of a node label under 120 px (about 7 CJK characters or 13 Latin characters), every diagram within four columns, and the bottom-right corner free of nodes. GitHub renders Mermaid with a 120 px label width and a fixed minimum node width, so wider lines are wrapped again and wider diagrams are shrunk; a permanent zoom control (about 105 by 100 px) sits in the bottom-right corner of the frame and covers any node placed there.
 
 ## Overall logic
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 tools<br>12 by default"]:::out --> L["no gate<br>API search<br>user extensions<br>skills (draft)"]:::out
-    S --> ST["writes and<br>execute<br>pre-write gate<br>window usable<br>step acked<br>one step,<br>read back"]:::out
-    ST --> B["NxMcpBridge.dll<br>50ms scan of<br>file queue<br>SEH guard"]:::in
-    B --> U1["basic modeling<br>UF in bridge"]:::in
+    S["nx_mcp_server.py<br>163 tools<br>12 by default"]:::out --> ST["writes and<br>execute<br>pre-write gate<br>window usable<br>step acked<br>one step,<br>read back"]:::out
+    S --> L["no gate<br>API search<br>user extensions<br>skills (draft)"]:::out
+    ST --> B["NxMcpBridge.dll<br>50ms scan of<br>file queue<br>SEH guard<br>UF in bridge"]:::in
     B --> N1["NxStep.dll"]:::in
     B --> N2["NxAnalyze.dll<br>NxProcessTools<br>NxUnfoldBtn"]:::in
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
@@ -101,8 +100,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     D["draft<br>manifest<br>+ script<br>golden cases"]:::out --> A["nx_skill_accept<br>offline mode:<br>structure only<br>live mode:<br>step by step"]:::out
-    A --> P["nx_skill_promote<br>needs live<br>evidence<br>not available<br>in 3.0.2"]:::out
-    P --> V["verified<br>ranked first<br>may be<br>deprecated"]:::out
+    A --> P["nx_skill_promote<br>needs live<br>evidence<br>not available<br>in 3.0.2<br>→ verified"]:::out
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
 ```
 

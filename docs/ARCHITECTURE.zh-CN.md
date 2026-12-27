@@ -4,16 +4,15 @@
 
 本文用代码绘制的横向逻辑图说明 NX MCP 3.0.2 的实际调用路径，内容逐节点对照源码核实。每张图都控制在 GitHub 正文列宽内可读的长度，细节较多的路径拆成独立的横条。蓝色节点在进程外（Python 服务）运行，黄色节点在 NX 主进程内运行。
 
-维护约束：节点里每行文字不超过 120 px（约 7 个汉字或 13 个英文字符），每张图不超过 4 列。GitHub 渲染 Mermaid 时节点标签宽度上限是 120 px，更宽的行会被再折一次，节点最小宽度也固定为 120 px，超宽的图整体会被缩小。
+维护约束：节点里每行文字不超过 120 px（约 7 个汉字或 13 个英文字符），每张图不超过 4 列，右下角不放节点。GitHub 渲染 Mermaid 时节点标签宽度上限是 120 px，更宽的行会被再折一次，节点最小宽度也固定为 120 px，超宽的图整体会被缩小；图框右下角常驻一组缩放按钮（约 105×100 px），会盖住放在那里的节点。
 
 ## 总体逻辑
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 个工具<br>默认披露 12 个"]:::out --> L["不经闸门<br>API 检索<br>用户扩展<br>技能契约 draft"]:::out
-    S --> ST["写操作<br>受控 execute<br>写前闸门<br>窗口可用<br>上一步已 ack<br>逐步执行并读回"]:::out
-    ST --> B["NxMcpBridge.dll<br>50ms 扫描队列<br>SEH 保护壳"]:::in
-    B --> U1["基础建模<br>桥内直接调 UF"]:::in
+    S["nx_mcp_server.py<br>163 个工具<br>默认披露 12 个"]:::out --> ST["写操作<br>受控 execute<br>写前闸门<br>窗口可用<br>上一步已 ack<br>逐步执行并读回"]:::out
+    S --> L["不经闸门<br>API 检索<br>用户扩展<br>技能契约 draft"]:::out
+    ST --> B["NxMcpBridge.dll<br>50ms 扫描队列<br>SEH 保护壳<br>桥内直接调 UF"]:::in
     B --> N1["NxStep.dll"]:::in
     B --> N2["NxAnalyze.dll<br>NxProcessTools<br>NxUnfoldBtn"]:::in
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
@@ -101,8 +100,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     D["draft<br>manifest<br>+ 脚本<br>金样例"]:::out --> A["nx_skill_accept<br>离线：结构校验<br>实机逐步验收"]:::out
-    A --> P["nx_skill_promote<br>需实机证据<br>3.0.2 无入口"]:::out
-    P --> V["verified<br>search<br>优先返回<br>可 deprecate"]:::out
+    A --> P["nx_skill_promote<br>需实机证据<br>3.0.2 无入口<br>→ verified"]:::out
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
 ```
 

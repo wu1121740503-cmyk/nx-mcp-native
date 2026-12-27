@@ -150,10 +150,9 @@ The full index is in [docs/TOOLS.md](docs/TOOLS.md); calling `nx_tools_load()` w
 
 ```mermaid
 flowchart LR
-    S["nx_mcp_server.py<br>163 tools<br>12 by default"]:::out --> L["no gate<br>API search<br>user extensions<br>skills (draft)"]:::out
-    S --> ST["writes and<br>execute<br>pre-write gate<br>window usable<br>step acked<br>one step,<br>read back"]:::out
-    ST --> B["NxMcpBridge.dll<br>50ms scan of<br>file queue<br>SEH guard"]:::in
-    B --> U1["basic modeling<br>UF in bridge"]:::in
+    S["nx_mcp_server.py<br>163 tools<br>12 by default"]:::out --> ST["writes and<br>execute<br>pre-write gate<br>window usable<br>step acked<br>one step,<br>read back"]:::out
+    S --> L["no gate<br>API search<br>user extensions<br>skills (draft)"]:::out
+    ST --> B["NxMcpBridge.dll<br>50ms scan of<br>file queue<br>SEH guard<br>UF in bridge"]:::in
     B --> N1["NxStep.dll"]:::in
     B --> N2["NxAnalyze.dll<br>NxProcessTools<br>NxUnfoldBtn"]:::in
     classDef out fill:#ddebf7,stroke:#0969da,color:#1f2328
