@@ -151,30 +151,35 @@ The full index is in [docs/TOOLS.md](docs/TOOLS.md); calling `nx_tools_load()` w
 ```mermaid
 flowchart LR
     subgraph OUT["Out of process · Python stdio"]
-        C["MCP client<br>JSON-RPC 2.0"] --> S["nx_mcp_server.py<br>163-tool registry<br>12 L0 always-on · 22 groups on demand"]
-        S --> D{"dispatch"}
-        D -->|"API search"| A["Local SQLite index<br>never enters NX"]
-        D -->|"user extensions · 2s hot reload"| X["JSON + Python handler"]
-        D -->|"modeling / query"| LK["Model lock + UndoMark transaction<br>rollback on failure · step receipt"]
-        D -->|"controlled execution"| E["prepare → confirm → execute<br>permission tiers · audit"]
+        C["MCP client<br>JSON-RPC 2.0"] --> S["nx_mcp_server.py<br>163-tool registry<br>12 L0 tools disclosed by default · ≤ 20 visible"]
+        S -->|"API search"| A["Local SQLite index<br>never enters NX"]
+        S -->|"user extensions · 2s hot reload"| X["JSON + Python handler<br>runs as a controlled execute"]
+        S -->|"modeling writes · controlled execute"| G{"pre-write gate<br>bridge-bound NX window usable<br>and previous step acked"}
+        G --> T["one step at a time<br>read back → execute → body check → read back<br>returns meta.step · waits for nx_step ack"]
+        S -->|"nx_skill_*"| K["skill contract<br>search → accept → promote<br>example skill still draft"]
+        K -.->|"live acceptance runs step by step<br>each step passes the same gate and ack"| G
     end
     subgraph IN["NX main process"]
-        B["NxMcpBridge.dll<br>loaded from startup · 50ms UI-thread timer"] --> P{"parse command"}
-        P -->|"basic modeling · 60 Do* commands"| U1["UF calls inside the bridge"]
-        P -->|"process / analysis / dress-up"| L["LoadLibrary + SEH guard<br>intercepts 0xC0000005"] --> Z["NxAnalyze → ProcessTools → handler<br>NxStep · NxProcessTools · NxUnfoldBtn"]
-        Z --> U2["In-process NXOpen / UFUN"]
+        B["NxMcpBridge.dll<br>loaded from startup · 50ms UI-thread timer"] --> H{"parse command<br>SEH guard: a crash fails only this command"}
+        H -->|"basic modeling · 47 Do* handlers"| U1["UF calls inside the bridge"]
+        H -->|"forming / extract / drafting / import-export"| N1["NxStep.dll"]
+        H -->|"analysis / surfaces / dress-up / journal / transactions"| N2["NxAnalyze.dll"]
+        N2 -->|"ProcessTools → handler"| N3["NxProcessTools.dll"]
+        N2 -->|"UnfoldFaces"| N4["NxUnfoldBtn.dll"]
     end
-    LK -->|"command file · per-user file queue"| B
-    E -.->|"separate NX batch process<br>not inside the NX main process"| X2["run_journal subprocess"]
-    X -.-> E
-    U1 --> W["Write result"]
-    U2 --> W
+    S -->|"read-only queries · no gate<br>command file · per-user file queue"| B
+    T -->|"command file · per-user file queue"| B
+    U1 --> W["In-process NXOpen / UFUN<br>write result"]
+    N1 --> W
+    N2 --> W
+    N3 --> W
+    N4 --> W
     W --> F["FreeLibrary · DLL replaceable, no restart"]
-    F -.->|"reload new build on next call"| L
-    W ==>|"result · {ok,data,meta,error}"| S
+    F -.->|"reloaded on the next command"| H
+    W ==>|"result {ok,data,meta,error}"| S
 ```
 
-See [architecture diagrams](docs/ARCHITECTURE.en.md) for the full logic and layer notes.
+"Modeling writes" in the diagram means every non-read-only tool. "Controlled execute" is the prepare → user confirmation → execute flow of `nx_run_journal`; it passes through the same gate as ordinary write tools and runs on the current NX main thread. See [architecture diagrams](docs/ARCHITECTURE.en.md) for the full logic and layer notes.
 
 `tools/list` works offline and initially returns only the 12 L0 tools. `nx_locations` exposes the server's path cache. All tools return `{ok,data,meta,error}`. A successful `nx_status` round trip has `ok=true`, `data.connected=true` and `data.bridge="cpp_native"`. Modeling commands target the current work part and every write returns a `meta.step` receipt. Resolve tags again after reopening a part.
 

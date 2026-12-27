@@ -155,30 +155,35 @@ NX2612 的交互会话已完成本版本的桌面焦点与逐步执行专项测�
 ```mermaid
 flowchart LR
     subgraph OUT["进程外 · Python stdio"]
-        C["MCP 客户端<br>JSON-RPC 2.0"] --> S["nx_mcp_server.py<br>163 个工具注册表<br>L0 12 个常驻 · 22 个域组按需加载"]
-        S --> D{"调度"}
-        D -->|"API 检索"| A["本地 SQLite 索引<br>不进 NX"]
-        D -->|"用户扩展 · 2 秒热重载"| X["JSON + Python handler"]
-        D -->|"建模 / 查询"| LK["模型锁 + UndoMark 事务<br>失败回滚 · 逐步回执"]
-        D -->|"受控执行"| E["prepare → 确认 → execute<br>权限分级 · 审计"]
+        C["MCP 客户端<br>JSON-RPC 2.0"] --> S["nx_mcp_server.py<br>163 个工具注册表<br>默认披露 12 个 L0 · 可见 ≤ 20"]
+        S -->|"API 检索"| A["本地 SQLite 索引<br>不进 NX"]
+        S -->|"用户扩展 · 2 秒热重载"| X["JSON + Python handler<br>执行走受控 execute"]
+        S -->|"写操作 · 受控 execute"| G{"写前闸门<br>桥绑定的 NX 窗口可用<br>且上一步已 ack"}
+        G --> T["逐步执行<br>读回前态 → 执行 → 体检查 → 读回后态<br>返回 meta.step · 等待 nx_step ack"]
+        S -->|"nx_skill_*"| K["技能契约<br>search → accept → promote<br>示例 skill 仍为 draft"]
+        K -.->|"实机验收逐步进行<br>每步走同一闸门与 ack"| G
     end
     subgraph IN["NX 主进程"]
-        B["NxMcpBridge.dll<br>startup 随 NX 启动 · UI 线程 50ms 定时扫描"] --> P{"解析命令"}
-        P -->|"基础建模 · 60 个 Do* 命令"| U1["桥内直接调 UF"]
-        P -->|"工艺 / 分析 / 精修"| L["LoadLibrary + SEH 保护壳<br>拦截 0xC0000005"] --> Z["NxAnalyze → ProcessTools → 业务 handler<br>NxStep · NxProcessTools · NxUnfoldBtn"]
-        Z --> U2["进程内 NXOpen / UFUN"]
+        B["NxMcpBridge.dll<br>startup 随 NX 启动 · UI 线程 50ms 定时扫描"] --> H{"解析命令<br>SEH 保护壳：崩溃只失败本条"}
+        H -->|"基础建模 · 47 个 Do*"| U1["桥内直接调 UF"]
+        H -->|"成形 / 抽面 / 制图 / 导入导出"| N1["NxStep.dll"]
+        H -->|"分析 / 曲面 / 精修 / Journal / 事务"| N2["NxAnalyze.dll"]
+        N2 -->|"ProcessTools → handler"| N3["NxProcessTools.dll"]
+        N2 -->|"UnfoldFaces"| N4["NxUnfoldBtn.dll"]
     end
-    LK -->|"命令文件 · 每用户文件队列"| B
-    E -.->|"独立 NX batch 进程<br>不在 NX 主进程内跑"| X2["run_journal 子进程"]
-    X -.-> E
-    U1 --> W["写回结果"]
-    U2 --> W
+    S -->|"只读查询 · 不经闸门<br>命令文件 · 每用户文件队列"| B
+    T -->|"命令文件 · 每用户文件队列"| B
+    U1 --> W["进程内 NXOpen / UFUN<br>写回结果"]
+    N1 --> W
+    N2 --> W
+    N3 --> W
+    N4 --> W
     W --> F["FreeLibrary · DLL 可覆盖免重启"]
-    F -.->|"下次调用重载新版"| L
-    W ==>|"执行结果 · {ok,data,meta,error}"| S
+    F -.->|"下次调用重新加载"| H
+    W ==>|"执行结果 {ok,data,meta,error}"| S
 ```
 
-完整版逻辑图与分层说明见[架构逻辑图](docs/ARCHITECTURE.zh-CN.md)。
+图中「写操作」指所有非只读工具；「受控 execute」指 `nx_run_journal` 的 prepare → 用户确认 → execute，它与普通写工具走同一闸门，并在当前 NX 主线程内执行。完整版逻辑图与分层说明见[架构逻辑图](docs/ARCHITECTURE.zh-CN.md)。
 
 `tools/list` 可在 NX 关闭时运行，初始只返回 12 个 L0 工具。`nx_locations` 读取 Python 端的路径缓存。所有工具使用 `{ok,data,meta,error}` 返回；`nx_status` 会实际往返 NX，成功时 `ok=true`，且 `data.connected=true`、`data.bridge="cpp_native"`。建模命令以当前 NX 工作部件为目标，每个写调用返回 `meta.step` 回执。参数里的 tag 随会话变化，重新打开部件后请重新查询。
 
